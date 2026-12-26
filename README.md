@@ -69,7 +69,7 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 **v1.2.6（保持可用）**
 
 ```text
-https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow.js
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flclash.js
 ```
 
 首次应用后，等待远程规则集加载完成，再检查策略组与地区节点是否正常。
@@ -87,7 +87,6 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 | --- | --- |
 | [Nico-Flow-v2.js](./Nico-Flow-v2.js) | 当前脚本 v2.0.4，Concord 内核适配、精简选项架构 |
 | [README.md](./README.md) | 项目说明，以 v2.0.4 为准 |
-| [Nico-Flow.js](./Nico-Flow.js) | v1.2.6 脚本，保持原样 |
 | [flclash.js](./flclash.js) | v1.2.6 的同版本副本，兼容旧订阅地址 |
 
 ---
@@ -883,7 +882,7 @@ timeline
 
 | 项目 | v1.2.6 | v2.0.4 |
 | --- | --- | --- |
-| 脚本文件 | `Nico-Flow.js` / `flclash.js` | 新增 `Nico-Flow-v2.js`，v1 文件不动 |
+| 脚本文件 | `flclash.js` | 新增 `Nico-Flow-v2.js`，v1 文件不动 |
 | 策略组 | 36 个，业务组含全部通用与地区选项 | 36 个，名称不变，20 个业务组选项精简 |
 | Microsoft 默认 | 香港 | **DIRECT** |
 | 地区正则 | 含环视 `(?<![a-z])` / `(?![a-z])` | 无环视，Rust regex 兼容边界，补全三字码与节点词 |
@@ -958,7 +957,7 @@ timeline
 
 **Q：v2 会覆盖 v1 吗？**
 
-A：不会。v2 使用独立文件与独立缓存目录，`Nico-Flow.js`、`flclash.js` 保持原样。切回 v1 只需重新绑定 v1 脚本地址。
+A：不会。v2 使用独立文件与独立缓存目录，`flclash.js` 保持原样。切回 v1 只需重新绑定 v1 脚本地址。
 
 **Q：为什么业务组的选项变少了？**
 
