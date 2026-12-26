@@ -1,6 +1,6 @@
 # NicoFlow
 
-![Version](https://img.shields.io/badge/version-v2.0.1-blue)
+![Version](https://img.shields.io/badge/version-v2.0.4-blue)
 ![Core](https://img.shields.io/badge/core-FlClash%20Concord-orange)
 
 > 面向 FlClash（Concord Rust 内核）的网络分流脚本。
@@ -11,18 +11,18 @@
 
 换订阅时，策略体系保持不变。
 
-当前版本 **v2.0.1**（2026-12-27）。v1.2.6 与之并行存在、互不覆盖，可随时切回。
+当前版本 **v2.0.4**（2026-12-27）。v1.2.6 与之并行存在、互不覆盖，可随时切回。
 
 | 策略组 | 分流规则 | 远程规则集 | 内嵌进程规则集 |
 | :---: | :---: | :---: | :---: |
-| **36** | **57** | **27** | **0** |
+| **36** | **65** | **27** | **0** |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart LR
     SUB["节点订阅<br/>机场 / 自建"] --> MAIN["main(config)<br/>Nico-Flow-v2.js"]
     MAIN --> G["36 个策略组"]
-    MAIN --> R["57 条分流规则"]
+    MAIN --> R["65 条分流规则"]
     MAIN --> P["27 个远程规则集"]
     MAIN --> D["DNS + Sniffer"]
     R --> G
@@ -60,7 +60,7 @@ flowchart LR
 
 在 FlClash 中导入自己的 Mihomo 兼容订阅，再把下面的远程脚本绑定到该订阅配置，执行并应用。
 
-**v2.0.1（推荐）**
+**v2.0.4（推荐）**
 
 ```text
 https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-v2.js
@@ -85,8 +85,8 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 
 | 文件 | 用途 |
 | --- | --- |
-| [Nico-Flow-v2.js](./Nico-Flow-v2.js) | 当前脚本 v2.0.1，Concord 内核适配、精简选项架构 |
-| [README.md](./README.md) | 项目说明，以 v2.0.1 为准 |
+| [Nico-Flow-v2.js](./Nico-Flow-v2.js) | 当前脚本 v2.0.4，Concord 内核适配、精简选项架构 |
+| [README.md](./README.md) | 项目说明，以 v2.0.4 为准 |
 | [Nico-Flow.js](./Nico-Flow.js) | v1.2.6 脚本，保持原样 |
 | [flclash.js](./flclash.js) | v1.2.6 的同版本副本，兼容旧订阅地址 |
 
@@ -183,9 +183,11 @@ AI 服务独立配置，不默认混用香港、台湾节点，也不走通用�
 
 ⭐ AI专线为 `fallback` 类型，直接引用真实节点。静态节点按美国、日本、新加坡取样，最多分别取 5、3、2 个并去重。
 
-取样时，名称含专线、优化、精品、高速及低倍率的节点优先。地区组保留作手动备选。
+取样以倍率优先：明确低倍率靠前，未标注按 1 倍；专线、优化等名称词仅作同倍率排序参考。地区组保留作手动备选。
 
-动态 `proxy-providers` 通过 `use` 与地区筛选交给内核处理。AI 专线不使用香港与台湾的筛选条件。
+同时命中多个地区的歧义节点不进入 AI 专线。动态 Provider 另有双地区排除，正常节点如「日本-PLUS」不会误排。
+
+动态 `proxy-providers` 通过 `use` 与地区筛选交给内核处理。AI 专线排除香港、台湾及多地区歧义节点。
 
 健康检查地址为 `https://chatgpt.com/cdn-cgi/trace`，间隔 600 秒，`expected-status` 为 `200`。
 
@@ -205,9 +207,9 @@ AI 服务独立配置，不默认混用香港、台湾节点，也不走通用�
 | Reddit | 默认代理、香港、新加坡、美国 | **香港（缺失时新加坡 → 美国 → 默认代理）** |
 | Telegram | 默认代理、香港、新加坡、手动选择 | **新加坡（缺失时香港 → 默认代理）** |
 | Youtube | 默认代理、香港、新加坡、日本、台湾、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 台湾 → 默认代理）** |
-| Netflix | 香港、新加坡、日本、台湾、美国、手动选择 | **新加坡（缺失时香港 → 日本 → 台湾 → 美国 → 手动选择）** |
-| Disney | 香港、新加坡、日本、台湾、美国、手动选择 | **香港（缺失时新加坡 → 日本 → 台湾 → 美国 → 手动选择）** |
-| TikTok | 新加坡、日本、台湾、美国、手动选择 | **日本（不含香港；缺失时新加坡 → 台湾 → 美国 → 手动选择）** |
+| Netflix | 香港、新加坡、日本、台湾、美国、手动选择 | **新加坡（缺失时香港 → 日本 → 台湾 → 美国；全缺失空组 REJECT）** |
+| Disney | 香港、新加坡、日本、台湾、美国、手动选择 | **香港（缺失时新加坡 → 日本 → 台湾 → 美国；全缺失空组 REJECT）** |
+| TikTok | 新加坡、日本、台湾、美国、手动选择 | **日本（不含香港；缺失时新加坡 → 台湾 → 美国；全缺失空组 REJECT）** |
 | Spotify | 默认代理、香港、新加坡、日本、美国 | **默认代理** |
 | BiliBili | DIRECT、香港、台湾 | **DIRECT** |
 | Github | 默认代理、香港、新加坡、日本 | **香港（缺失时新加坡 → 日本 → 默认代理）** |
@@ -217,12 +219,14 @@ AI 服务独立配置，不默认混用香港、台湾节点，也不走通用�
 | Microsoft | DIRECT、默认代理、香港、美国 | **DIRECT** |
 | SteamCN | DIRECT、默认代理 | **DIRECT** |
 | Steam | 默认代理、香港、日本、美国、DIRECT | **香港（缺失时日本 → 美国 → 默认代理）** |
-| PayPal | 香港、美国、DIRECT、手动选择 | **香港（缺失时美国 → 手动选择）** |
+| PayPal | 香港、美国、DIRECT、手动选择 | **香港（缺失时美国；全缺失空组 REJECT）** |
 | GlobalMedia | 默认代理、香港、新加坡、日本、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 默认代理）** |
 
-「缺失时」回落只针对静态订阅中未识别到相应地区节点的情况。动态 Provider 无法在脚本阶段枚举节点，默认项按主地区预设，节点由内核加载后筛选。
+地区存在性分三态：已确认存在、已确认缺失、动态 Provider 尚未确认。普通业务地区未确认时默认回退默认代理。
 
-Netflix、Disney、TikTok 各有首选默认地区。首选缺失时按表中顺序回落，避免指向空组被 REJECT；TikTok 的选项不含香港。
+Netflix、Disney、TikTok、PayPal 等地区受限业务不回退通用代理。指定地区全部缺失时默认进入空地区组并 REJECT，手动选择仍保留供主动切换。
+
+Netflix、Disney、TikTok 各有首选默认地区。首选缺失时按表中已确认地区顺序回落；TikTok 的选项不含香港。
 
 PayPal 不含默认代理与自动测速类策略组，避免支付出口被自动切换。Microsoft 在 v2 改为默认 DIRECT，v1 为香港。
 
@@ -240,9 +244,9 @@ PayPal 不含默认代理与自动测速类策略组，避免支付出口被自�
 
 归类依据是节点名称，并非出口 IP 的地理实测。命名不规范，或名称与实际出口不一致时，归类可能出现偏差。
 
-**中转防串台。** 静态订阅中，名称含深港、广港、沪港、京港、莞港、苏港、粤港等中转字样，且同时命中新加坡、日本、美国、台湾任意一区的节点，不归入香港静态列表。
+**多地区歧义保守分类。** 静态节点同时命中多个地区时，不归入任一地区组，通用组仍可使用。
 
-例如「深港-美国01」只归入美国组。动态 Provider 的香港 `filter` 仍由内核按香港正则筛选，脚本无法预先排除这类中转节点。
+例如「深港-美国01」不再凭名称推断出口。动态地区组另有其他地区排除过滤，口径尽量与静态一致。
 
 #### 地区筛选表达式
 
@@ -251,31 +255,31 @@ PayPal 不含默认代理与自动测速类策略组，避免支付出口被自�
 **🇭🇰 Hong Kong**
 
 ```regex
-(?i)🇭🇰|港|hong\s*kong|(?:^|[^a-z])(?:hkg?|hkt|hkbn)(?:[^a-z]|$)
+(?i)🇭🇰|港|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|hong\s*kong|kowloon|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)
 ```
 
 **🇸🇬 Singapore**
 
 ```regex
-(?i)🇸🇬|新加坡|狮城|獅城|singapore|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)
+(?i)🇸🇬|新加坡|狮城|獅城|樟宜|singapore|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)
 ```
 
 **🇯🇵 Japan**
 
 ```regex
-(?i)🇯🇵|日本|东京|東京|大阪|埼玉|软银|軟銀|japan|tokyo|osaka|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|iij)(?:[^a-z]|$)
+(?i)🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|软银|軟銀|japan|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)
 ```
 
 **🇺🇸 United States**
 
 ```regex
-(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|united\s*states|los\s*angeles|san\s*jose|seattle|new\s*york|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo)(?:[^a-z]|$)
+(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|拉斯維加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|united\s*states|los\s*angeles|san\s*jose|seattle|new\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)
 ```
 
 **🇨🇳 Taiwan**
 
 ```regex
-(?i)🇹🇼|台湾|台灣|台北|臺北|新北|彰化|高雄|台中|臺中|taiwan|hinet|(?:^|[^a-z])(?:twn?|tpe)(?:[^a-z]|$)
+(?i)🇹🇼|台湾|台灣|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taiwan|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)
 ```
 
 ---
@@ -303,6 +307,10 @@ v2 的排除规则刻意收窄，避免误杀真实节点。名称含「节点�
 
 静态节点先由脚本按名称筛选，表达式再写入 `exclude-filter`；动态 Provider 由内核执行过滤。多条表达式在生成配置中以反引号分隔。
 
+**倍率识别。** 支持 `x1`、`1x`、`0.5x`、`倍率：1` 等表达，完整边界匹配。`LAX01`、`倍率：1.5ms`、`倍率：1TB` 不误判，未标注按 1 倍。
+
+**循环检测。** 节点、策略组与 `dialer-proxy` 引用统一建图检测。确认循环时中止生成并报告引用路径，不静默改动机场参数。
+
 ### 健康检查
 
 | 策略组 | 间隔 | 超时 | 惰性检测 | 检查目标 | expected-status |
@@ -324,7 +332,7 @@ v2 将超时由 v1 的 8 秒收紧为 5 秒，并显式声明 `expected-status`�
 
 ## 🔀 分流规则
 
-规则模式下共生成 57 条匹配规则，配置 27 个远程 YAML 规则提供器。不创建内嵌进程规则集，进程规则直接写在规则列表中。
+规则模式下共生成 65 条匹配规则，配置 27 个远程 YAML 规则提供器。不创建内嵌进程规则集，进程规则直接写在规则列表中。
 
 规则自上而下匹配，先命中者生效：
 
@@ -347,7 +355,7 @@ flowchart TD
 1. 拒绝未指定地址流量（`0.0.0.0/32`、`::/128`），阻止 TUN 入站中目的端口为 853 的连接。
 2. 内嵌私有网段（10/8、172.16/12、192.168/16、100.64/10、169.254/16、fc00::/7、fe80::/10）直接直连，不依赖远程规则；其后局域网规则（Lan）匹配后直连。
 3. 6 条应用进程规则优先匹配，减少共享域名造成的分流冲突。
-4. 12 条内嵌 AI 核心域名。
+4. 20 条内嵌核心域名：AI 12 条，Muse、Threads、Instagram 本地保底 8 条。
 5. 四个独立 AI 远程规则与综合 AI 规则。
 6. 社交、影音、Google、Apple、Microsoft、Steam、PayPal 等业务规则。远程 `RULE-SET` 共 27 条，顺序与 v1 一致。
 7. 综合媒体规则。
@@ -367,17 +375,20 @@ flowchart TD
 
 进程匹配依赖系统、客户端与运行模式对进程信息的支持。应用更新后，包名也可能变化。
 
-### AI 核心域名
+### 内嵌核心域名
 
-远程规则集之外，脚本内嵌 12 条 AI 核心域名规则：
+远程规则集之外，脚本内嵌 20 条核心域名规则，远程集失效时仍有明确归属：
 
 | 服务 | 内置域名 |
 | --- | --- |
 | ChatGPT | `chatgpt.com`、`openai.com`、`oaistatic.com`、`oaiusercontent.com`、`sora.com` |
 | Claude | `claude.ai`、`claude.com`、`anthropic.com`、`claudeusercontent.com` |
 | Gemini | `gemini.google.com`、`aistudio.google.com`、`generativelanguage.googleapis.com` |
+| Muse | `muse.ai`、`meta.ai`、`metaaiusercontent.com` |
+| Threads | `threads.net`、`threads.com` |
+| instagram | `instagram.com`、`cdninstagram.com`、`ig.me` |
 
-v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责。内嵌规则不能替代远程规则集，后者仍需正常加载。
+`muse.ai` 已加回本地保底。共享 CDN 如 `fbcdn.net` 不内嵌，以免误伤其他 Meta 服务。内嵌规则不能替代远程规则集，后者仍需正常加载。
 
 ### 远程规则集
 
@@ -865,22 +876,25 @@ timeline
     v1.2.6 : 36 组全选项 : 52 条规则 : 环视正则
     v2.0.0 : Concord 适配 : 业务选项精简 : DNS + Sniffer 覆盖
     v2.0.1 : 流媒体缺区回落 : AI 默认走专线 : 局域网内嵌直连
+    v2.0.2 : 地区三态 : 歧义保守分类 : 本地保底域名
+    v2.0.3 : 受限业务空组 REJECT : 循环检测 : 倍率边界
+    v2.0.4 : AI 正则严格边界 : 特殊节点名修复
 ```
 
-| 项目 | v1.2.6 | v2.0.1 |
+| 项目 | v1.2.6 | v2.0.4 |
 | --- | --- | --- |
 | 脚本文件 | `Nico-Flow.js` / `flclash.js` | 新增 `Nico-Flow-v2.js`，v1 文件不动 |
 | 策略组 | 36 个，业务组含全部通用与地区选项 | 36 个，名称不变，20 个业务组选项精简 |
 | Microsoft 默认 | 香港 | **DIRECT** |
 | 地区正则 | 含环视 `(?<![a-z])` / `(?![a-z])` | 无环视，Rust regex 兼容边界，补全三字码与节点词 |
-| 中转节点 | 「深港-美国」类节点同时进入香港组 | 静态归类排除，出口地区优先 |
+| 中转节点 | 「深港-美国」类节点同时进入香港组 | 多地区歧义不归任一地区组，保守分类 |
 | 排除正则 | 含「节点」「GB」字样即排除 | 收窄防误杀，新增信息节点关键词 |
 | 健康检查 | 超时 8 秒，无 `expected-status` | 超时 5 秒，常规组 `204`、AI 专线 `200` |
-| 分流规则 | 52 条 | 57 条（含 7 条内嵌私有网段直连） |
+| 分流规则 | 52 条 | 65 条（含 7 条内嵌私有网段直连、8 条本地保底域名） |
 | 规则提供器 | 27 远程 + 4 内嵌进程 | 27 远程 + 0 内嵌，进程规则直接内嵌于 rules |
 | 规则缓存路径 | `./ruleset/flclash-portable/NN.yaml` | `./ruleset/nico-flow-v2/<slug>.yaml`，与 v1 隔离 |
 | 回环拒绝 | 含 `127.0.0.0/8`、`::1/128` | 移除，仅保留 `0.0.0.0/32`、`::/128` |
-| AI 核心域名 | 13 条（含 `muse.ai`） | 12 条（移除 `muse.ai`） |
+| 内嵌核心域名 | 13 条 AI 域名 | 20 条（AI 12 + Muse/Threads/Instagram 保底 8） |
 | 国内兜底 | ChinaMax 后直接 MATCH | ChinaMax 后补充 `GEOIP,CN,DIRECT` |
 | DNS 上游 | 4 家境外 DoH，`geosite:private,cn` 策略 | 2 家境外 DoH，`rule-set:Lan,ChinaMax` 策略，Fake-IP 排除补充 |
 | Sniffer | 保留原订阅定义 | 脚本覆盖写入 |
@@ -976,13 +990,13 @@ A：策略组、分流规则、规则提供器、DNS 与 sniffer 会重新生成
 
 ## 🧪 测试与维护
 
-v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静态、仅 Provider、混合、缺失部分地区。均可正常执行 `main(config)`。
+v2.0.4 发布前以 Node.js 执行断言校验，覆盖静态、纯动态、混合与地区缺失等订阅形态，均可正常执行 `main(config)`。
 
-校验确认生成 36 个策略组、57 条规则、27 个规则提供器，无悬空引用；全部 `filter` / `exclude-filter` 不含环视。
+校验确认生成 36 个策略组、65 条规则、27 个规则提供器，无悬空引用；全部 `filter` / `exclude-filter` 不含环视。
 
-边界用例：「🇬🇧 GB 10Gbps」「香港专线节点01」不被排除，「剩余流量：100GB」「官网：example.com」被排除，「深港-美国01」只归入美国组。
+边界用例：「🇬🇧 GB 10Gbps」「香港专线节点01」「日本-PLUS」不被误排，「剩余流量：100GB」「官网：example.com」被排除，「深港-美国01」不归任一地区组。
 
-同时确认 Microsoft 默认 DIRECT、TikTok 不含香港、PayPal 不含自动测速组与默认代理，规则不含 `muse.ai` 与 `127.0.0.0/8`，且包含 `GEOIP,CN,DIRECT`。
+同时确认 Microsoft 默认 DIRECT、TikTok 不含香港、PayPal 不含自动测速组与默认代理，受限业务全缺失走空组 REJECT，规则含 `muse.ai` 本地保底与 `GEOIP,CN,DIRECT`，不含 `127.0.0.0/8`。
 
 模拟测试不等于已在所有 FlClash / Concord 版本、运行模式或具体节点上完成实机验证。
 
