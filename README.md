@@ -37,15 +37,27 @@ NicoFlow 是为 FlClash 设计的自动分流脚本：导入自己的节点订�
 
 ### 🔵 Standard · 通用版（推荐）
 
-适合大多数日常用户。可以分别管理 AI、社交媒体、流媒体、Google、系统服务和游戏平台，兼顾使用便利性与出口控制。[获取脚本地址](#script-standard)
+适合大多数日常用户。可以分别管理 AI、社交媒体、流媒体、Google、系统服务和游戏平台，兼顾使用便利性与出口控制。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Standard.js
+```
 
 ### 🟢 Lite · 精简版
 
-适合第一次使用 FlClash，或者只需要国内直连、境外代理的用户。保留自动选择和手动选择，不需要理解复杂的策略组。[获取脚本地址](#script-lite)
+适合第一次使用 FlClash，或者只需要国内直连、境外代理的用户。保留自动选择和手动选择，不需要理解复杂的策略组。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Lite.js
+```
 
 ### 🟣 Full · 完整版
 
-适合需要分别控制 ChatGPT、Claude、Gemini、Threads、YouTube、Netflix 等应用出口的进阶用户。[获取脚本地址](#script-full)
+适合需要分别控制 ChatGPT、Claude、Gemini、Threads、YouTube、Netflix 等应用出口的进阶用户。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Full.js
+```
 
 ### 按需求选版本
 
