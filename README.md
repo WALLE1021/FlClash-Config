@@ -1,8 +1,12 @@
-# NicoFlow
+# NicoFlow · FlClash 自动分流与覆写脚本
 
 ![版本](https://img.shields.io/badge/NicoFlow-v2.0.4-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
 
-NicoFlow 是为 FlClash 设计的自动分流脚本：导入自己的节点订阅后，它会整理节点、建立策略组，并根据访问目标选择直连或代理。
+NicoFlow 是一款为 FlClash 设计的开源 JavaScript 覆写脚本，支持节点自动分组、智能选择、故障转移、AI 专线、流媒体分流和独立应用出口管理。
+
+提供精简版、通用版和完整版，适用于从初次使用代理工具到需要精细化分流的不同用户。
+
+项目附带完整的 FlClash 脚本导入教程、配置说明、规则集清单和常见问题解决方案。
 
 > [!IMPORTANT]
 > NicoFlow 不提供代理节点，也不包含可直接使用的节点订阅。使用前需要自行准备可用的节点配置。
