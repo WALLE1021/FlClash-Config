@@ -15,7 +15,7 @@
 
 **Standard 为默认推荐**，适合日常使用；Full 面向需要逐应用控制出口的进阶用户。
 
-Lite 面向零基础用户，导入即可用。v1.2.6 与之并行存在、互不覆盖，可随时切回。
+Lite 面向零基础用户，导入即可用。
 
 | 版本 | 策略组 | 分流规则 | 远程规则集 |
 | :---: | :---: | :---: | :---: |
@@ -26,7 +26,7 @@ Lite 面向零基础用户，导入即可用。v1.2.6 与之并行存在、互�
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart LR
-    SUB["节点订阅<br/>机场 / 自建"] --> MAIN["main(config)<br/>Nico-Flow-v2.js"]
+    SUB["节点订阅<br/>机场 / 自建"] --> MAIN["main(config)<br/>NicoFlow 脚本"]
     MAIN --> G["36 个策略组"]
     MAIN --> R["65 条分流规则"]
     MAIN --> P["27 个远程规则集"]
@@ -93,18 +93,6 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Lite.js
 ```
 
-**v2.0.4 原有入口（与 Full 内容一致，保持可用）**
-
-```text
-https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-v2.js
-```
-
-**v1.2.6（保持可用）**
-
-```text
-https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flclash.js
-```
-
 首次应用后，等待远程规则集加载完成，再检查策略组与地区节点是否正常。
 
 更新脚本时刷新远程脚本并重新应用；更换订阅时，将同一脚本绑定到新订阅即可。
@@ -114,16 +102,14 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flcla
 > [!IMPORTANT]
 > 本项目不提供节点订阅，不包含机场地址、代理节点、账号、密码或访问凭据。节点来源需自行准备，并确保合法、可信。
 
-仓库内共七个文件：
+仓库内共五个文件：
 
 | 文件 | 用途 |
 | --- | --- |
 | [Nico-Flow-Standard.js](./Nico-Flow-Standard.js) | 通用版 v2.0.4，15 组 / 15 规则集，默认推荐 |
 | [Nico-Flow-Full.js](./Nico-Flow-Full.js) | 完整版 v2.0.4，36 组 / 27 规则集 |
 | [Nico-Flow-Lite.js](./Nico-Flow-Lite.js) | 精简版 v2.0.4，3 组 / 3 规则集 |
-| [Nico-Flow-v2.js](./Nico-Flow-v2.js) | v2.0.4 原有入口，内容与 Full 一致 |
 | [README.md](./README.md) | 项目说明，以 v2.0.4 为准 |
-| [flclash.js](./flclash.js) | v1.2.6，兼容旧订阅地址 |
 | [preview.png](./preview.png) | FlClash 代理栏效果图 |
 
 ---
@@ -964,7 +950,7 @@ timeline
 
 | 项目 | v1.2.6 | v2.0.4 |
 | --- | --- | --- |
-| 脚本文件 | `flclash.js` | 新增 `Nico-Flow-v2.js`，v1 文件不动 |
+| 脚本文件 | v1 单文件 | Full / Standard / Lite 三版本分层 |
 | 策略组 | 36 个，业务组含全部通用与地区选项 | 36 个，名称不变，20 个业务组选项精简 |
 | Microsoft 默认 | 香港 | **DIRECT** |
 | 地区正则 | 含环视 `(?<![a-z])` / `(?![a-z])` | 无环视，Rust regex 兼容边界，补全三字码与节点词 |
@@ -1037,13 +1023,13 @@ timeline
 
 ## ❓ 常见问题
 
-**Q：v2 会覆盖 v1 吗？**
+**Q：三个版本可以同时用吗？**
 
-A：不会。v2 使用独立文件与独立缓存目录，`flclash.js` 保持原样。切回 v1 只需重新绑定 v1 脚本地址。
+A：可以。三版使用独立文件与独立规则集缓存目录，互不覆盖；切换版本只需重新绑定对应脚本地址。
 
 **Q：为什么业务组的选项变少了？**
 
-A：v2 采用精简选项架构，每个业务组只保留与业务相关的出口。需要其他出口时，可在默认代理或地区组中调整，或切回 v1。
+A：v2 采用精简选项架构，每个业务组只保留与业务相关的出口。需要其他出口时，可在默认代理或地区组中调整，或改用 Full。
 
 **Q：为什么故障转移、手动选择显示的节点比原订阅少？**
 
