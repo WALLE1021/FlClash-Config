@@ -3,7 +3,9 @@
 ![Version](https://img.shields.io/badge/version-v2.0.1-blue)
 ![Core](https://img.shields.io/badge/core-FlClash%20Concord-orange)
 
-面向 FlClash（Concord Rust 内核）的网络分流脚本。一套配置，适配不同的节点订阅。
+> 面向 FlClash（Concord Rust 内核）的网络分流脚本。
+>
+> **一套配置，适配不同的节点订阅。**
 
 订阅负责提供节点，Nico Flow 负责其余部分：组织节点、建立策略组、配置规则集与 DNS，并决定每类业务流量从哪里出去。
 
@@ -13,9 +15,10 @@
 
 | 策略组 | 分流规则 | 远程规则集 | 内嵌进程规则集 |
 | :---: | :---: | :---: | :---: |
-| 36 | 57 | 27 | 0 |
+| **36** | **57** | **27** | **0**** |
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart LR
     SUB["节点订阅<br/>机场 / 自建"] --> MAIN["main(config)<br/>Nico-Flow-v2.js"]
     MAIN --> G["36 个策略组"]
@@ -27,7 +30,7 @@ flowchart LR
     G --> OUT["节点出口"]
 ```
 
-## 快速开始
+## 🚀 快速开始
 
 在 FlClash 中导入自己的 Mihomo 兼容订阅，再把下面的远程脚本绑定到该订阅配置，执行并应用。
 
@@ -61,7 +64,9 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 | [Nico-Flow.js](./Nico-Flow.js) | v1.2.6 脚本，保持原样 |
 | [flclash.js](./flclash.js) | v1.2.6 的同版本副本，兼容旧订阅地址 |
 
-## 设计原则
+---
+
+## 🧭 设计原则
 
 **节点与策略分离。** 订阅提供的节点定义原样保留，分流策略由脚本统一重组。
 
@@ -77,11 +82,14 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 
 **适配目标内核。** 全部筛选正则兼容 Concord 的 Rust `regex` 引擎，不使用前后向环视。
 
-## 策略组
+---
+
+## 🧩 策略组
 
 36 个策略组分四层。通用组管总入口，AI 组走专线，业务组按业务选出口，地区组与自动组最终落到真实节点。
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart TD
     DEF["默认代理<br/>总入口"] --> AUTO["手动选择 / 延迟优选<br/>故障转移 / 智能优选"]
     DEF --> REG["地区组<br/>港 · 新 · 日 · 台 · 美"]
@@ -114,11 +122,11 @@ AI 服务独立配置，不默认混用香港、台湾节点，也不走通用�
 
 | 策略组 | 预设默认出口 |
 | --- | --- |
-| ChatGPT | ⭐ AI专线 |
-| Claude | ⭐ AI专线 |
-| Muse | ⭐ AI专线 |
-| Gemini | ⭐ AI专线 |
-| AI服务 | ⭐ AI专线 |
+| ChatGPT | **⭐ AI专线** |
+| Claude | **⭐ AI专线** |
+| Muse | **⭐ AI专线** |
+| Gemini | **⭐ AI专线** |
+| AI服务 | **⭐ AI专线** |
 
 每组包含且只包含四个选项，顺序固定：
 
@@ -147,26 +155,26 @@ AI 服务独立配置，不默认混用香港、台湾节点，也不走通用�
 
 | 策略组 | 选项 | 预设默认出口 |
 | --- | --- | --- |
-| Threads | 默认代理、香港、新加坡、美国 | 香港（缺失时新加坡 → 美国 → 默认代理） |
-| instagram | 默认代理、香港、新加坡、美国 | 香港（缺失时新加坡 → 美国 → 默认代理） |
-| X | 默认代理、香港、新加坡、日本、美国 | 香港（缺失时新加坡 → 日本 → 美国 → 默认代理） |
-| Reddit | 默认代理、香港、新加坡、美国 | 香港（缺失时新加坡 → 美国 → 默认代理） |
-| Telegram | 默认代理、香港、新加坡、手动选择 | 新加坡（缺失时香港 → 默认代理） |
-| Youtube | 默认代理、香港、新加坡、日本、台湾、美国 | 香港（缺失时新加坡 → 日本 → 美国 → 台湾 → 默认代理） |
-| Netflix | 香港、新加坡、日本、台湾、美国、手动选择 | 新加坡（缺失时香港 → 日本 → 台湾 → 美国 → 手动选择） |
-| Disney | 香港、新加坡、日本、台湾、美国、手动选择 | 香港（缺失时新加坡 → 日本 → 台湾 → 美国 → 手动选择） |
-| TikTok | 新加坡、日本、台湾、美国、手动选择 | 日本（不含香港；缺失时新加坡 → 台湾 → 美国 → 手动选择） |
-| Spotify | 默认代理、香港、新加坡、日本、美国 | 默认代理 |
-| BiliBili | DIRECT、香港、台湾 | DIRECT |
-| Github | 默认代理、香港、新加坡、日本 | 香港（缺失时新加坡 → 日本 → 默认代理） |
-| GooglePlay | 默认代理、香港、日本、台湾、美国 | 香港（缺失时台湾 → 美国 → 日本 → 默认代理） |
-| Google | 默认代理、香港、新加坡、日本、美国 | 香港（缺失时新加坡 → 日本 → 美国 → 默认代理） |
-| Apple | DIRECT、默认代理、香港、美国 | DIRECT |
-| Microsoft | DIRECT、默认代理、香港、美国 | DIRECT |
-| SteamCN | DIRECT、默认代理 | DIRECT |
-| Steam | 默认代理、香港、日本、美国、DIRECT | 香港（缺失时日本 → 美国 → 默认代理） |
-| PayPal | 香港、美国、DIRECT、手动选择 | 香港（缺失时美国 → 手动选择） |
-| GlobalMedia | 默认代理、香港、新加坡、日本、美国 | 香港（缺失时新加坡 → 日本 → 美国 → 默认代理） |
+| Threads | 默认代理、香港、新加坡、美国 | **香港（缺失时新加坡 → 美国 → 默认代理）** |
+| instagram | 默认代理、香港、新加坡、美国 | **香港（缺失时新加坡 → 美国 → 默认代理）** |
+| X | 默认代理、香港、新加坡、日本、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 默认代理）** |
+| Reddit | 默认代理、香港、新加坡、美国 | **香港（缺失时新加坡 → 美国 → 默认代理）** |
+| Telegram | 默认代理、香港、新加坡、手动选择 | **新加坡（缺失时香港 → 默认代理）** |
+| Youtube | 默认代理、香港、新加坡、日本、台湾、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 台湾 → 默认代理）** |
+| Netflix | 香港、新加坡、日本、台湾、美国、手动选择 | **新加坡（缺失时香港 → 日本 → 台湾 → 美国 → 手动选择）** |
+| Disney | 香港、新加坡、日本、台湾、美国、手动选择 | **香港（缺失时新加坡 → 日本 → 台湾 → 美国 → 手动选择）** |
+| TikTok | 新加坡、日本、台湾、美国、手动选择 | **日本（不含香港；缺失时新加坡 → 台湾 → 美国 → 手动选择）** |
+| Spotify | 默认代理、香港、新加坡、日本、美国 | **默认代理** |
+| BiliBili | DIRECT、香港、台湾 | **DIRECT** |
+| Github | 默认代理、香港、新加坡、日本 | **香港（缺失时新加坡 → 日本 → 默认代理）** |
+| GooglePlay | 默认代理、香港、日本、台湾、美国 | **香港（缺失时台湾 → 美国 → 日本 → 默认代理）** |
+| Google | 默认代理、香港、新加坡、日本、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 默认代理）** |
+| Apple | DIRECT、默认代理、香港、美国 | **DIRECT** |
+| Microsoft | DIRECT、默认代理、香港、美国 | **DIRECT** |
+| SteamCN | DIRECT、默认代理 | **DIRECT** |
+| Steam | 默认代理、香港、日本、美国、DIRECT | **香港（缺失时日本 → 美国 → 默认代理）** |
+| PayPal | 香港、美国、DIRECT、手动选择 | **香港（缺失时美国 → 手动选择）** |
+| GlobalMedia | 默认代理、香港、新加坡、日本、美国 | **香港（缺失时新加坡 → 日本 → 美国 → 默认代理）** |
 
 「缺失时」回落只针对静态订阅中未识别到相应地区节点的情况。动态 Provider 无法在脚本阶段枚举节点，默认项按主地区预设，节点由内核加载后筛选。
 
@@ -226,7 +234,9 @@ PayPal 不含默认代理与自动测速类策略组，避免支付出口被自�
 (?i)🇹🇼|台湾|台灣|台北|臺北|新北|彰化|高雄|台中|臺中|taiwan|hinet|(?:^|[^a-z])(?:twn?|tpe)(?:[^a-z]|$)
 ```
 
-## 节点筛选与健康检查
+---
+
+## 🔍 节点筛选与健康检查
 
 ### 排除筛选
 
@@ -262,13 +272,16 @@ v2 将超时由 v1 的 8 秒收紧为 5 秒，并显式声明 `expected-status`�
 
 脚本本身不逐个检测节点，健康检查由内核在运行期间完成。节点很多时，全量自动策略会增加检测开销。
 
-## 分流规则
+---
+
+## 🔀 分流规则
 
 规则模式下共生成 57 条匹配规则，配置 27 个远程 YAML 规则提供器。不创建内嵌进程规则集，进程规则直接写在规则列表中。
 
 规则自上而下匹配，先命中者生效：
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart TD
     A["连接进入"] --> B{"私有网段 / 局域网?"}
     B -- 是 --> DIRECT["DIRECT 直连"]
@@ -330,7 +343,7 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 | 规则集 | 分流目标 | 上游来源 |
 | --- | --- | --- |
-| Lan | DIRECT | [Amnesiash/ladder_rules_script](https://raw.githubusercontent.com/Amnesiash/ladder_rules_script/main/rules/mihomo/lan.yaml) |
+| Lan | **DIRECT** | [Amnesiash/ladder_rules_script](https://raw.githubusercontent.com/Amnesiash/ladder_rules_script/main/rules/mihomo/lan.yaml) |
 | OpenAI | ChatGPT | [VPSDance/ai-proxy-rules](https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/openai.yaml) |
 | Claude | Claude | [bgpeer/rules](https://raw.githubusercontent.com/bgpeer/rules/main/clash/anthropic.yaml) |
 | MuseAI | Muse | [hbs1313/surgerule](https://raw.githubusercontent.com/hbs1313/surgerule/main/muse.yaml) |
@@ -349,7 +362,7 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 | PayPal | PayPal | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/PayPal/PayPal.yaml) |
 | Telegram | Telegram | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Telegram/Telegram_No_Resolve.yaml) |
 | GlobalMedia | GlobalMedia | [LM-Firefly/Rules](https://raw.githubusercontent.com/LM-Firefly/Rules/master/Clash-RuleSet-Classical/GlobalMedia.yaml) |
-| ChinaMax | DIRECT | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml) |
+| ChinaMax | **DIRECT** | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml) |
 | threads | Threads | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Threads/Threads.yaml) |
 | instagram | instagram | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Instagram/Instagram.yaml) |
 | twitter | X | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Twitter/Twitter.yaml) |
@@ -362,9 +375,12 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 远程更新是客户端按周期重新获取上游文件，并非实时同步。上游可能调整路径、格式或覆盖范围，也可能暂停维护。规则以客户端成功加载的版本为准。
 
-## DNS
+---
+
+## 🌐 DNS
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
 flowchart LR
     Q["域名查询"] --> POL{"Lan / ChinaMax 域名?"}
     POL -- 是 --> CN["国内 DoH<br/>223.5.5.5 · doh.pub"]
@@ -404,7 +420,9 @@ Fake-IP 排除列表在 v1 基础上补充了系统联网检测（`captive.apple
 > [!WARNING]
 > 脚本会覆盖原订阅的 `dns` 区块。使用自定义 DNS、企业内网或特殊域名解析时，请在应用前备份并核对。
 
-## Sniffer
+---
+
+## 👃 Sniffer
 
 v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
 
@@ -423,15 +441,20 @@ v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
 
 原订阅若依赖自定义 sniffer 设置，应用 v2 前请先备份。
 
-## 图标
+---
+
+## 🎨 图标
 
 36 个策略组各配置一个独立图标地址，映射与 v1 完全一致。通用组使用四字中文名称，地区组使用旗帜与英文名称。
 
 业务与地区图标主要来自 Qure 与 Qure Style SVG 项目，经远程地址由客户端加载。实际呈现受客户端版本、网络访问与本地缓存影响。
 
-## 版本差异
+---
+
+## 🆚 版本差异
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb'}}}%%
 timeline
     title 版本演进
     v1.2.6 : 36 组全选项 : 52 条规则 : 环视正则
@@ -443,7 +466,7 @@ timeline
 | --- | --- | --- |
 | 脚本文件 | `Nico-Flow.js` / `flclash.js` | 新增 `Nico-Flow-v2.js`，v1 文件不动 |
 | 策略组 | 36 个，业务组含全部通用与地区选项 | 36 个，名称不变，20 个业务组选项精简 |
-| Microsoft 默认 | 香港 | DIRECT |
+| Microsoft 默认 | 香港 | **DIRECT** |
 | 地区正则 | 含环视 `(?<![a-z])` / `(?![a-z])` | 无环视，Rust regex 兼容边界，补全三字码与节点词 |
 | 中转节点 | 「深港-美国」类节点同时进入香港组 | 静态归类排除，出口地区优先 |
 | 排除正则 | 含「节点」「GB」字样即排除 | 收窄防误杀，新增信息节点关键词 |
@@ -461,7 +484,9 @@ timeline
 
 节点重名与链式代理校验、`smart` 类型，以及 `default-selected` 与 `empty-fallback` 行为也保持一致。
 
-## 兼容性与安全
+---
+
+## 🛡️ 兼容性与安全
 
 ### 脚本会改动什么
 
@@ -504,7 +529,9 @@ timeline
 
 请使用可信的节点与规则源，遵守所在地法律法规与各服务条款。含有私人订阅凭据的原始配置文件，不要公开分享。
 
-## 常见问题
+---
+
+## ❓ 常见问题
 
 **Q：v2 会覆盖 v1 吗？**
 
@@ -534,7 +561,9 @@ A：检查规则下载日志与默认代理的当前出口，确认上游地址�
 
 A：策略组、分流规则、规则提供器、DNS 与 sniffer 会重新生成，保留项见上方配置区块表。原始订阅与额外配置建议提前备份。
 
-## 测试与维护
+---
+
+## 🧪 测试与维护
 
 v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静态、仅 Provider、混合、缺失部分地区。均可正常执行 `main(config)`。
 
@@ -548,7 +577,9 @@ v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静�
 
 第三方规则能否持续可用、图标的实际呈现与服务连接情况，以客户端运行结果为准。
 
-## 来源与致谢
+---
+
+## 🙏 来源与致谢
 
 - [FlClash](https://github.com/concord-net/FlClash) — 客户端项目
 - [Mihomo](https://github.com/MetaCubeX/mihomo) — 代理内核与配置机制
