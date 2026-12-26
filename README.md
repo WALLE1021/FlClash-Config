@@ -1,4 +1,4 @@
-# Nico Flow
+# NicoFlow
 
 ![Version](https://img.shields.io/badge/version-v2.0.1-blue)
 ![Core](https://img.shields.io/badge/core-FlClash%20Concord-orange)
@@ -7,7 +7,7 @@
 >
 > **一套配置，适配不同的节点订阅。**
 
-订阅负责提供节点，Nico Flow 负责其余部分：组织节点、建立策略组、配置规则集与 DNS，并决定每类业务流量从哪里出去。
+订阅负责提供节点，NicoFlow 负责其余部分：组织节点、建立策略组、配置规则集与 DNS，并决定每类业务流量从哪里出去。
 
 换订阅时，策略体系保持不变。
 
@@ -680,10 +680,10 @@ timeline
 | `proxies` | 保留原节点定义 |
 | `proxy-providers` | 保留原 Provider 定义，新策略组引用其名称 |
 | `proxy-groups` | 由脚本重新生成 |
-| `rules` | 替换为 Nico Flow v2 的规则 |
-| `rule-providers` | 替换为 Nico Flow v2 的规则提供器 |
-| `dns` | 替换为 Nico Flow v2 的 DNS |
-| `sniffer` | 替换为 Nico Flow v2 的 sniffer |
+| `rules` | 替换为 NicoFlow v2 的规则 |
+| `rule-providers` | 替换为 NicoFlow v2 的规则提供器 |
+| `dns` | 替换为 NicoFlow v2 的 DNS |
+| `sniffer` | 替换为 NicoFlow v2 的 sniffer |
 | `mode` | 设置为 `rule` |
 | `find-process-mode` | 设置为 `strict` |
 | `hosts`、端口及其他未涉及配置 | 保留原定义 |
@@ -780,4 +780,4 @@ v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静�
 
 第三方规则、图标及相关资源的著作权与使用许可，以各自项目的声明为准。
 
-Nico Flow 是独立配置项目，与所引用的客户端、服务及图标项目不存在官方关联。
+NicoFlow 是独立配置项目，与所引用的客户端、服务及图标项目不存在官方关联。
