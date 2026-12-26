@@ -1,5 +1,5 @@
 /**
- * Nico Flow v2.0.1
+ * NicoFlow v2.0.1
  * 日期：2026-12-27
  * 独立并行版本：与 v1.2.6（Nico-Flow.js / flclash.js）并存，互不覆盖；入口仍为 main(config)，直接绑定到机场订阅配置，不含任何机场地址或节点凭据。
  * 适配 FlClash（Concord Rust 内核）：全部 filter / exclude-filter 正则不使用前后向环视，改用 Rust regex 兼容的非捕获边界写法；保留 smart 类型、default-selected 与 empty-fallback（实机已验证生效）。
