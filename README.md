@@ -30,6 +30,26 @@ flowchart LR
     G --> OUT["节点出口"]
 ```
 
+## 📑 目录
+
+- [🚀 快速开始](#quick-start)
+- [🧭 设计原则](#design)
+- [🧩 策略组](#groups)
+- [🔍 节点筛选与健康检查](#filtering)
+- [🔀 分流规则](#rules)
+- [🌐 DNS](#dns)
+- [👃 Sniffer](#sniffer)
+- [🎨 图标](#icons)
+- [🆚 版本差异](#versions)
+- [🛡️ 兼容性与安全](#compatibility)
+- [❓ 常见问题](#faq)
+- [🧪 测试与维护](#maintenance)
+- [🙏 来源与致谢](#credits)
+
+---
+
+<a id="quick-start"></a>
+
 ## 🚀 快速开始
 
 在 FlClash 中导入自己的 Mihomo 兼容订阅，再把下面的远程脚本绑定到该订阅配置，执行并应用。
@@ -66,6 +86,8 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 
 ---
 
+<a id="design"></a>
+
 ## 🧭 设计原则
 
 **节点与策略分离。**
@@ -97,6 +119,8 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 全部筛选正则兼容 Concord 的 Rust `regex` 引擎，不使用前后向环视。
 
 ---
+
+<a id="groups"></a>
 
 ## 🧩 策略组
 
@@ -250,6 +274,8 @@ PayPal 不含默认代理与自动测速类策略组，避免支付出口被自�
 
 ---
 
+<a id="filtering"></a>
+
 ## 🔍 节点筛选与健康检查
 
 ### 排除筛选
@@ -287,6 +313,8 @@ v2 将超时由 v1 的 8 秒收紧为 5 秒，并显式声明 `expected-status`�
 脚本本身不逐个检测节点，健康检查由内核在运行期间完成。节点很多时，全量自动策略会增加检测开销。
 
 ---
+
+<a id="rules"></a>
 
 ## 🔀 分流规则
 
@@ -391,6 +419,8 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 ---
 
+<a id="dns"></a>
+
 ## 🌐 DNS
 
 ```mermaid
@@ -436,6 +466,8 @@ Fake-IP 排除列表在 v1 基础上补充了系统联网检测（`captive.apple
 
 ---
 
+<a id="sniffer"></a>
+
 ## 👃 Sniffer
 
 v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
@@ -457,6 +489,8 @@ v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
 
 ---
 
+<a id="icons"></a>
+
 ## 🎨 图标
 
 36 个策略组各配置一个独立图标地址，映射与 v1 完全一致。通用组使用四字中文名称，地区组使用旗帜与英文名称。
@@ -464,6 +498,8 @@ v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
 业务与地区图标主要来自 Qure 与 Qure Style SVG 项目，经远程地址由客户端加载。实际呈现受客户端版本、网络访问与本地缓存影响。
 
 ---
+
+<a id="versions"></a>
 
 ## 🆚 版本差异
 
@@ -499,6 +535,8 @@ timeline
 节点重名与链式代理校验、`smart` 类型，以及 `default-selected` 与 `empty-fallback` 行为也保持一致。
 
 ---
+
+<a id="compatibility"></a>
 
 ## 🛡️ 兼容性与安全
 
@@ -545,6 +583,8 @@ timeline
 
 ---
 
+<a id="faq"></a>
+
 ## ❓ 常见问题
 
 **Q：v2 会覆盖 v1 吗？**
@@ -577,6 +617,8 @@ A：策略组、分流规则、规则提供器、DNS 与 sniffer 会重新生成
 
 ---
 
+<a id="maintenance"></a>
+
 ## 🧪 测试与维护
 
 v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静态、仅 Provider、混合、缺失部分地区。均可正常执行 `main(config)`。
@@ -592,6 +634,8 @@ v2.0.1 提交前以 Node.js 执行断言校验，覆盖四种订阅形态：静�
 第三方规则能否持续可用、图标的实际呈现与服务连接情况，以客户端运行结果为准。
 
 ---
+
+<a id="credits"></a>
 
 ## 🙏 来源与致谢
 
