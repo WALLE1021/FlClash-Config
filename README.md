@@ -383,35 +383,168 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 27 个上游 URL 与 v1 完全一致：
 
-| 规则集 | 分流目标 | 订阅链接 |
-| --- | --- | --- |
-| Lan | **DIRECT** | https://raw.githubusercontent.com/Amnesiash/ladder_rules_script/main/rules/mihomo/lan.yaml |
-| OpenAI | ChatGPT | https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/openai.yaml |
-| Claude | Claude | https://raw.githubusercontent.com/bgpeer/rules/main/clash/anthropic.yaml |
-| MuseAI | Muse | https://raw.githubusercontent.com/hbs1313/surgerule/main/muse.yaml |
-| Gemini | Gemini | https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/google-ai.yaml |
-| AI规则 | AI服务 | https://raw.githubusercontent.com/heimian0722-hash/clashrule/main/AI-Domain.yaml |
-| Apple | Apple | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Apple/Apple_No_Resolve.yaml |
-| BiliBili | BiliBili | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/BiliBili/BiliBili_No_Resolve.yaml |
-| Netflix | Netflix | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Netflix/Netflix_No_Resolve.yaml |
-| Disney | Disney | https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Mihomo/Disney.yaml |
-| TikTok | TikTok | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/TikTok/TikTok.yaml |
-| Spotify | Spotify | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Spotify/Spotify_No_Resolve.yaml |
-| Google | Google | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Google/Google_No_Resolve.yaml |
-| SteamCN | SteamCN | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/steam@cn.yaml |
-| Steam | Steam | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Steam/Steam_No_Resolve.yaml |
-| Microsoft | Microsoft | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Microsoft/Microsoft.yaml |
-| PayPal | PayPal | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/PayPal/PayPal.yaml |
-| Telegram | Telegram | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Telegram/Telegram_No_Resolve.yaml |
-| GlobalMedia | GlobalMedia | https://raw.githubusercontent.com/LM-Firefly/Rules/master/Clash-RuleSet-Classical/GlobalMedia.yaml |
-| ChinaMax | **DIRECT** | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml |
-| threads | Threads | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Threads/Threads.yaml |
-| instagram | instagram | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Instagram/Instagram.yaml |
-| twitter | X | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Twitter/Twitter.yaml |
-| reddit | Reddit | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Reddit/Reddit.yaml |
-| youtube | Youtube | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/YouTube/YouTube.yaml |
-| github | Github | https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/GitHub/GitHub.yaml |
-| google-play | GooglePlay | https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-play.yaml |
+**Lan** → **DIRECT**
+
+```text
+https://raw.githubusercontent.com/Amnesiash/ladder_rules_script/main/rules/mihomo/lan.yaml
+```
+
+**OpenAI** → ChatGPT
+
+```text
+https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/openai.yaml
+```
+
+**Claude** → Claude
+
+```text
+https://raw.githubusercontent.com/bgpeer/rules/main/clash/anthropic.yaml
+```
+
+**MuseAI** → Muse
+
+```text
+https://raw.githubusercontent.com/hbs1313/surgerule/main/muse.yaml
+```
+
+**Gemini** → Gemini
+
+```text
+https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/google-ai.yaml
+```
+
+**AI规则** → AI服务
+
+```text
+https://raw.githubusercontent.com/heimian0722-hash/clashrule/main/AI-Domain.yaml
+```
+
+**Apple** → Apple
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Apple/Apple_No_Resolve.yaml
+```
+
+**BiliBili** → BiliBili
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/BiliBili/BiliBili_No_Resolve.yaml
+```
+
+**Netflix** → Netflix
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Netflix/Netflix_No_Resolve.yaml
+```
+
+**Disney** → Disney
+
+```text
+https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Mihomo/Disney.yaml
+```
+
+**TikTok** → TikTok
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/TikTok/TikTok.yaml
+```
+
+**Spotify** → Spotify
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Spotify/Spotify_No_Resolve.yaml
+```
+
+**Google** → Google
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Google/Google_No_Resolve.yaml
+```
+
+**SteamCN** → SteamCN
+
+```text
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/steam@cn.yaml
+```
+
+**Steam** → Steam
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Steam/Steam_No_Resolve.yaml
+```
+
+**Microsoft** → Microsoft
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Microsoft/Microsoft.yaml
+```
+
+**PayPal** → PayPal
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/PayPal/PayPal.yaml
+```
+
+**Telegram** → Telegram
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Telegram/Telegram_No_Resolve.yaml
+```
+
+**GlobalMedia** → GlobalMedia
+
+```text
+https://raw.githubusercontent.com/LM-Firefly/Rules/master/Clash-RuleSet-Classical/GlobalMedia.yaml
+```
+
+**ChinaMax** → **DIRECT**
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml
+```
+
+**threads** → Threads
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Threads/Threads.yaml
+```
+
+**instagram** → instagram
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Instagram/Instagram.yaml
+```
+
+**twitter** → X
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Twitter/Twitter.yaml
+```
+
+**reddit** → Reddit
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Reddit/Reddit.yaml
+```
+
+**youtube** → Youtube
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/YouTube/YouTube.yaml
+```
+
+**github** → Github
+
+```text
+https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/GitHub/GitHub.yaml
+```
+
+**google-play** → GooglePlay
+
+```text
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-play.yaml
+```
+
 
 综合 AI 规则以境外 AI 服务分流为设计目标。第三方规则集由各自维护者更新，脚本不内置一份不变的「所有海外 AI」清单，也无法保证上游始终排除国内 AI 域名。出现误分流时，以实际命中规则为准。
 
