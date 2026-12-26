@@ -11,11 +11,17 @@
 
 换订阅时，策略体系保持不变。
 
-当前版本 **v2.0.4**（2026-12-27）。v1.2.6 与之并行存在、互不覆盖，可随时切回。
+当前版本 **v2.0.4**（2026-12-27），提供 Full / Standard / Lite 三个版本，共享同一稳定性基准。
 
-| 策略组 | 分流规则 | 远程规则集 | 内嵌进程规则集 |
+**Standard 为默认推荐**，适合日常使用；Full 面向需要逐应用控制出口的进阶用户。
+
+Lite 面向零基础用户，导入即可用。v1.2.6 与之并行存在、互不覆盖，可随时切回。
+
+| 版本 | 策略组 | 分流规则 | 远程规则集 |
 | :---: | :---: | :---: | :---: |
-| **36** | **65** | **27** | **0** |
+| **Full** | **36** | **65** | **27** |
+| **Standard** | **15** | **67** | **15** |
+| **Lite** | **3** | **73** | **3** |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
@@ -39,6 +45,7 @@ flowchart LR
 ## 📑 目录
 
 - [🚀 快速开始](#quick-start)
+- [📦 三个版本](#editions)
 - [🧭 设计原则](#design)
 - [🧩 策略组](#groups)
 - [🔍 节点筛选与健康检查](#filtering)
@@ -58,9 +65,35 @@ flowchart LR
 
 ## 🚀 快速开始
 
-在 FlClash 中导入自己的 Mihomo 兼容订阅，再把下面的远程脚本绑定到该订阅配置，执行并应用。
+在 FlClash 中导入自己的 Mihomo 兼容订阅，再把选定版本的远程脚本绑定到该订阅配置，执行并应用。
 
-**v2.0.4（推荐）**
+不确定选哪个时，用 Standard。
+
+**Standard 通用版（默认推荐）**
+
+日常 AI、社交、影音、办公与游戏，按业务类别管理出口。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Standard.js
+```
+
+**Full 完整版（进阶）**
+
+每个应用独立策略组，逐应用控制出口地区。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Full.js
+```
+
+**Lite 精简版（入门）**
+
+只有默认代理、手动选择、自动选择，导入即可用。
+
+```text
+https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-Lite.js
+```
+
+**v2.0.4 原有入口（与 Full 内容一致，保持可用）**
 
 ```text
 https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-Flow-v2.js
@@ -81,13 +114,60 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flcla
 > [!IMPORTANT]
 > 本项目不提供节点订阅，不包含机场地址、代理节点、账号、密码或访问凭据。节点来源需自行准备，并确保合法、可信。
 
-仓库内共四个文件：
+仓库内共七个文件：
 
 | 文件 | 用途 |
 | --- | --- |
-| [Nico-Flow-v2.js](./Nico-Flow-v2.js) | 当前脚本 v2.0.4，Concord 内核适配、精简选项架构 |
+| [Nico-Flow-Standard.js](./Nico-Flow-Standard.js) | 通用版 v2.0.4，15 组 / 15 规则集，默认推荐 |
+| [Nico-Flow-Full.js](./Nico-Flow-Full.js) | 完整版 v2.0.4，36 组 / 27 规则集 |
+| [Nico-Flow-Lite.js](./Nico-Flow-Lite.js) | 精简版 v2.0.4，3 组 / 3 规则集 |
+| [Nico-Flow-v2.js](./Nico-Flow-v2.js) | v2.0.4 原有入口，内容与 Full 一致 |
 | [README.md](./README.md) | 项目说明，以 v2.0.4 为准 |
-| [flclash.js](./flclash.js) | v1.2.6 的同版本副本，兼容旧订阅地址 |
+| [flclash.js](./flclash.js) | v1.2.6，兼容旧订阅地址 |
+| [preview.png](./preview.png) | FlClash 代理栏效果图 |
+
+---
+
+<a id="editions"></a>
+
+## 📦 三个版本
+
+三版共享同一技术底座：静态 / 动态 / 混合订阅、伪节点过滤、循环检测、空组 REJECT。
+
+差异只在策略粒度与规则规模。远程规则量为 2026-12-27 实测下载统计，未去重，随上游更新变化。
+
+| 对比项 | Full 完整版 | Standard 通用版 | Lite 精简版 |
+| --- | :---: | :---: | :---: |
+| 适用人群 | 进阶，逐应用控制出口 | 普通日常，默认推荐 | 零基础，导入即用 |
+| 策略组 | 36 | 15 | 3 |
+| 远程规则集 | 27 | 15 | 3 |
+| 远程规则量（实测） | 132,049 条 / 4.07MB | 14,750 条 / 516KB | 7,245 条 / 242KB |
+| 独立应用分流 | 支持 | 不支持，按类别合并 | 不支持 |
+| ⭐ AI专线 | 有 | 有 | 无 |
+| 五大地区组 | 有 | 有 | 无 |
+| 智能优选（Smart） | 有 | 有 | 无，用 URL-Test 自动选择 |
+| 延迟优选 / 故障转移 | 独立组 | 不单独设置 | 不单独设置 |
+| 国内规则 | ChinaMax | ChinaLite | ChinaLite |
+
+### Standard 通用版
+
+15 个策略组：默认代理、手动选择、智能优选、AI服务、社交媒体、流媒体、Google服务、系统服务、游戏平台、五大地区组、⭐ AI专线。
+
+业务按类别合并：AI服务合并 ChatGPT / Claude / Muse / Gemini；社交媒体合并 Threads / Instagram / X / Reddit / Telegram。
+
+流媒体合并 YouTube / Netflix / Disney / TikTok / Spotify；Google服务、系统服务（Apple / Microsoft）、游戏平台（Steam）同理。
+
+BiliBili 与 SteamCN 固定直连，GitHub 走默认代理，PayPal 不再独立分流。合并组只有一个当前出口，不保证流媒体全平台地区解锁。
+
+国内规则由 ChinaMax（123,643 条 / 3.76MB）换为 ChinaLite（6,860 条 / 228KB），靠 GEOIP 兜底。覆盖范围小于 ChinaMax，不宣称等价。
+
+社交综合规则 SocialWorld 不含 Reddit、Telegram、WhatsApp、Discord；前两者保留独立规则集补缺，后两者走默认代理兜底。
+
+### Lite 精简版
+
+3 个策略组：默认代理、手动选择、自动选择（URL-Test 测速选优）。国内与局域网直连，境外统一走默认代理。
+
+Lite 不保证 AI 或流媒体使用固定出口，节点地区不符合服务要求时需手动切换，或升级 Standard / Full。
 
 ---
 
@@ -117,7 +197,7 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flcla
 
 **选项做减法。**
 
-36 个策略组名称不变，20 个业务组只保留与业务相关的出口，减少误选。
+Full 的 36 个策略组名称不变，20 个业务组只保留与业务相关的出口，减少误选。Standard 与 Lite 在此基础上进一步合并与精简。
 
 **适配目标内核。**
 
@@ -128,6 +208,8 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/flcla
 <a id="groups"></a>
 
 ## 🧩 策略组
+
+以下为 Full 完整版的策略组体系。Standard 与 Lite 的组清单见「三个版本」一节。
 
 36 个策略组分四层。通用组管总入口，AI 组走专线，业务组按业务选出口，地区组与自动组最终落到真实节点。
 
