@@ -4,9 +4,13 @@
 
 **一套配置，适配不同的节点订阅。**
 
-Nico Flow 是一个以 JavaScript 形式提供的代理配置模板。它将节点来源与分流策略分离：机场或自建节点订阅负责提供代理节点，Nico Flow 负责组织节点、建立策略组、配置规则集、设置 DNS 与嗅探（sniffer），以及决定不同业务的流量应进入哪一组。
+Nico Flow 是一个以 JavaScript 形式提供的代理配置模板。
 
-当前最新版本为 v2.0.0，与 v1.2.6 并行存在、互不覆盖：`Nico-Flow.js` 与 `flclash.js` 保持原样，v2 使用独立脚本文件与独立规则集缓存目录，可随时切回 v1。本文档以 v2.0.0 为准，v1 的完整说明见文末差异表与仓库历史。
+它将节点来源与分流策略分离：机场或自建节点订阅负责提供代理节点，Nico Flow 负责组织节点、建立策略组、配置规则集、设置 DNS 与嗅探（sniffer），以及决定不同业务的流量应进入哪一组。
+
+当前最新版本为 v2.0.0，与 v1.2.6 并行存在、互不覆盖：`Nico-Flow.js` 与 `flclash.js` 保持原样，v2 使用独立脚本文件与独立规则集缓存目录，可随时切回 v1。
+
+本文档以 v2.0.0 为准，v1 的完整说明见文末差异表与仓库历史。
 
 当前版本：**v2.0.0**（2026-12-27）
 
@@ -38,7 +42,9 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 4. 首次应用后，等待远程规则集加载，检查策略组与地区节点是否正常。
 5. 更换订阅时，将同一脚本应用到新的订阅配置；更新脚本时，刷新远程脚本并重新应用配置。
 
-不同 FlClash 版本的界面名称及入口可能有所差异。Nico Flow 的入口函数为 `main(config)`，接收客户端解析后的代理配置对象并返回修改后的配置对象。
+不同 FlClash 版本的界面名称及入口可能有所差异。
+
+Nico Flow 的入口函数为 `main(config)`，接收客户端解析后的代理配置对象并返回修改后的配置对象。
 
 > 本项目不是节点订阅服务，不包含机场地址、代理节点、账号、密码或访问凭据。使用者需要自行提供合法、受信任的节点来源。
 
@@ -105,9 +111,17 @@ AI 服务独立于普通业务选项配置，不默认混用香港、台湾或�
 🇯🇵 Japan
 ```
 
-**AI 专线**采用 `fallback` 类型，直接引用实际节点：静态节点优先按美国、日本、新加坡选取，最多分别选取 5、3、2 个代表节点并去重；动态 `proxy-providers` 通过 `use` 和地区筛选交给内核处理。健康检查地址为 `https://chatgpt.com/cdn-cgi/trace`，间隔 600 秒，`expected-status` 为 `200`。AI 专线不使用香港与台湾地区筛选条件。
+**AI 专线**采用 `fallback` 类型，直接引用实际节点：静态节点优先按美国、日本、新加坡选取，最多分别选取 5、3、2 个代表节点并去重；
 
-AI 分流旨在让服务使用较明确的地区出口，并降低不必要的出口切换。是否能访问相应服务，还取决于节点实际出口 IP、网络质量、服务支持地区、账号状态及平台政策；本脚本不保证服务百分之百可用或账号免受风控影响。
+动态 `proxy-providers` 通过 `use` 和地区筛选交给内核处理。
+
+健康检查地址为 `https://chatgpt.com/cdn-cgi/trace`，间隔 600 秒，`expected-status` 为 `200`。
+
+AI 专线不使用香港与台湾地区筛选条件。
+
+AI 分流旨在让服务使用较明确的地区出口，并降低不必要的出口切换。是否能访问相应服务，还取决于节点实际出口 IP、网络质量、服务支持地区、账号状态及平台政策；
+
+本脚本不保证服务百分之百可用或账号免受风控影响。
 
 ### 3. 社交、影音与常用服务（精简选项）
 
@@ -140,7 +154,9 @@ AI 分流旨在让服务使用较明确的地区出口，并降低不必要的�
 
 - 表中地区名指对应的地区策略组（🇭🇰 Hong Kong 等），不是裸节点。
 - “缺失时”回落仅针对静态订阅中未识别到相应地区节点的情况；动态 Provider 无法在脚本阶段枚举节点，默认项按主地区预设，实际节点由内核加载后筛选。
-- Netflix、Disney、TikTok 的默认地区固定，不自动跨区；TikTok 选项不含香港；PayPal 不含默认代理与自动测速类策略组，避免支付出口被自动切换。
+Netflix、Disney、TikTok 的默认地区固定，不自动跨区；TikTok 选项不含香港；
+
+PayPal 不含默认代理与自动测速类策略组，避免支付出口被自动切换。
 - Microsoft 在 v2 改为默认 DIRECT（v1 为香港）。
 
 ### 4. 地区策略组
@@ -157,7 +173,9 @@ AI 分流旨在让服务使用较明确的地区出口，并降低不必要的�
 
 识别依据是节点名称，而不是对出口 IP 的地理位置实测。节点命名不规范或名称与实际出口不一致时，地区归类也可能出现偏差。
 
-**中转防串台**：静态订阅中，名称含“深港、广港、沪港、京港、莞港、苏港、粤港”等中转字样且同时命中新加坡、日本、美国、台湾任意一区的节点，实际出口在其他地区，不归入香港静态列表。例如“深港-美国01”只归入美国组。动态 Provider 的香港 `filter` 仍由内核按香港正则筛选，脚本无法预先排除此类中转节点。
+**中转防串台**：静态订阅中，名称含“深港、广港、沪港、京港、莞港、苏港、粤港”等中转字样且同时命中新加坡、日本、美国、台湾任意一区的节点，实际出口在其他地区，不归入香港静态列表。
+
+例如“深港-美国01”只归入美国组。动态 Provider 的香港 `filter` 仍由内核按香港正则筛选，脚本无法预先排除此类中转节点。
 
 #### 地区筛选表达式（Concord / Rust regex 兼容）
 
@@ -212,7 +230,9 @@ AI 分流旨在让服务使用较明确的地区出口，并降低不必要的�
 - 流量数字仅在“数字 + GB/TB”构成用量信息时排除（如“剩余流量：100GB”），“🇬🇧 GB 10Gbps”这类带宽标注不排除；
 - 新增说明、教程、失联、测试节点、失效节点等信息节点关键词。
 
-脚本对订阅内的静态节点先执行名称筛选，再将这些表达式写入 `exclude-filter`；动态 Provider 由内核执行过滤。多条表达式在生成配置中以反引号分隔。
+脚本对订阅内的静态节点先执行名称筛选，再将这些表达式写入 `exclude-filter`；动态 Provider 由内核执行过滤。
+
+多条表达式在生成配置中以反引号分隔。
 
 ### 健康检查参数
 
@@ -223,13 +243,17 @@ AI 分流旨在让服务使用较明确的地区出口，并降低不必要的�
 | 智能优选 | 900 秒 | 5 秒 | 开启 | `https://www.gstatic.com/generate_204` | `204` |
 | AI 专线 | 600 秒 | 5 秒 | 开启 | `https://chatgpt.com/cdn-cgi/trace` | `200` |
 
-以上自动策略组均设置 `max-failed-times: 2`；延迟优选另设 50 ms 容差。v2 将超时由 v1 的 8 秒收紧为 5 秒，并显式声明 `expected-status`。具体检测与切换行为以所用内核实现为准。
+以上自动策略组均设置 `max-failed-times: 2`；延迟优选另设 50 ms 容差。
+
+v2 将超时由 v1 的 8 秒收紧为 5 秒，并显式声明 `expected-status`。具体检测与切换行为以所用内核实现为准。
 
 脚本执行本身不主动逐个检测或访问节点；健康检查由代理内核在运行期间完成。节点很多时，全量自动策略可能增加检测开销。
 
 ## 分流规则
 
-Nico Flow v2 在规则模式下生成 50 条匹配规则，并配置 27 个远程 YAML 规则提供器；不再创建内嵌（inline）进程规则集，进程规则直接写在规则列表中。
+Nico Flow v2 在规则模式下生成 50 条匹配规则，并配置 27 个远程 YAML 规则提供器；
+
+不再创建内嵌（inline）进程规则集，进程规则直接写在规则列表中。
 
 ### 匹配逻辑
 
@@ -272,7 +296,11 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 ### 远程规则集清单
 
-全部远程规则集配置为 `http` 类型、`classical` 行为、`yaml` 格式，更新间隔为 `86400` 秒（24 小时），下载策略为默认代理。缓存路径与 v1 隔离，统一为 `./ruleset/nico-flow-v2/<slug>.yaml`（`AI规则` 映射为 `ai-general`，其余为规则名小写，如 `lan.yaml`、`google-play.yaml`），两版切换不会互相覆盖缓存。27 个上游 URL 与 v1 完全一致：
+全部远程规则集配置为 `http` 类型、`classical` 行为、`yaml` 格式，更新间隔为 `86400` 秒（24 小时），下载策略为默认代理。
+
+缓存路径与 v1 隔离，统一为 `./ruleset/nico-flow-v2/<slug>.yaml`（`AI规则` 映射为 `ai-general`，其余为规则名小写，
+
+如 `lan.yaml`、`google-play.yaml`），两版切换不会互相覆盖缓存。27 个上游 URL 与 v1 完全一致：
 
 | 规则集名称 | 分流目标 | 上游来源 |
 | --- | --- | --- |
@@ -304,7 +332,9 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 | github | Github | [SynlenceLab/SynlenceRule](https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/GitHub/GitHub.yaml) |
 | google-play | GooglePlay | [MetaCubeX/meta-rules-dat](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-play.yaml) |
 
-综合 AI 规则以境外 AI 服务分流为设计目标。第三方规则集内容由各自维护者更新，本脚本不内置一份不可变的“所有海外 AI”清单，也无法保证上游永远排除国内 AI 域名。出现误分流时，需以实际命中规则为准。
+综合 AI 规则以境外 AI 服务分流为设计目标。
+
+第三方规则集内容由各自维护者更新，本脚本不内置一份不可变的“所有海外 AI”清单，也无法保证上游永远排除国内 AI 域名。出现误分流时，需以实际命中规则为准。
 
 远程更新是客户端按照配置周期重新获取上游文件，并非实时同步。上游仓库可能调整路径、规则格式或覆盖范围，也可能暂停维护。规则实际生效以客户端成功加载的版本为准。
 
@@ -331,7 +361,11 @@ DNS 配置参考 [clash-verge-script](https://github.com/xiaolin-007/clash-verge
 | 国内 DNS / 节点服务器域名解析 / 直连解析 | `https://223.5.5.5/dns-query`、`https://doh.pub/dns-query` |
 | 默认 DoH 上游（`nameserver`） | `https://1.1.1.1/dns-query`、`https://dns.google/dns-query` |
 
-`nameserver-policy` 以 `rule-set:Lan,ChinaMax` 将局域网与国内规则域名指向国内 DoH，不再依赖 `geosite:private,cn`。Fake-IP 排除列表在 v1 基础上补充了系统联网检测（`captive.apple.com`、`connect.rom.miui.com`）、NTP（`+.pool.ntp.org`）、STUN（`+.stun.*.*` 等多级通配、`stun.l.google.com`）与 Bilibili CDN（`*.mcdn.bilivideo.cn`）等需要真实 IP 的域名。
+`nameserver-policy` 以 `rule-set:Lan,ChinaMax` 将局域网与国内规则域名指向国内 DoH，不再依赖 `geosite:private,cn`。
+
+Fake-IP 排除列表在 v1 基础上补充了系统联网检测（`captive.apple.com`、`connect.rom.miui.com`）与 NTP（`+.pool.ntp.org`）。
+
+同时补充 STUN（`+.stun.*.*` 等多级通配、`stun.l.google.com`）与 Bilibili CDN（`*.mcdn.bilivideo.cn`）等需要真实 IP 的域名。
 
 DNS 配置会覆盖原订阅中的 `dns` 区块。使用自定义 DNS、企业内网或特殊域名解析的用户，应在应用前备份并检查配置。
 
@@ -350,11 +384,15 @@ v2 新增 sniffer 覆盖，脚本会写入 `config.sniffer`，替换原订阅的
 | QUIC 嗅探 | 端口 `443`、`8443` |
 | `skip-domain` | `Mijia Cloud`、`+.push.apple.com` |
 
-嗅探用于在纯 IP 连接中还原域名以便命中域名规则；米家云与 Apple 推送域名跳过嗅探，避免影响设备连接。若原订阅依赖自定义 sniffer 设置，应用 v2 前请先备份。
+嗅探用于在纯 IP 连接中还原域名以便命中域名规则；米家云与 Apple 推送域名跳过嗅探，避免影响设备连接。
+
+若原订阅依赖自定义 sniffer 设置，应用 v2 前请先备份。
 
 ## 图标与界面
 
-每个生成的策略组都配置一个独立图标地址，共 36 个策略组图标映射，与 v1 完全一致。通用策略使用无符号前缀的四字中文名称，地区策略使用旗帜与英文名称。业务及地区图标主要来自 Qure 与 Qure Style SVG 图标项目，通过远程地址由客户端加载，可能受客户端版本、网络访问和本地缓存影响。
+每个生成的策略组都配置一个独立图标地址，共 36 个策略组图标映射，与 v1 完全一致。通用策略使用无符号前缀的四字中文名称，地区策略使用旗帜与英文名称。
+
+业务及地区图标主要来自 Qure 与 Qure Style SVG 图标项目，通过远程地址由客户端加载，可能受客户端版本、网络访问和本地缓存影响。
 
 ## v2.0.0 与 v1.2.6 的差异
 
@@ -395,18 +433,28 @@ v2 新增 sniffer 覆盖，脚本会写入 `config.sniffer`，替换原订阅的
 | `find-process-mode` | 设置为 `strict` |
 | `hosts`、端口及其他未涉及配置 | 保留原定义 |
 
-脚本支持直接包含 `proxies` 的配置、仅包含 `proxy-providers` 的配置，以及两者并存的配置。对于动态 Provider，脚本不会自行下载节点订阅或读取远程订阅凭据，而是将加载交给客户端内核。
+脚本支持直接包含 `proxies` 的配置、仅包含 `proxy-providers` 的配置，以及两者并存的配置。
+
+对于动态 Provider，脚本不会自行下载节点订阅或读取远程订阅凭据，而是将加载交给客户端内核。
 
 ### 使用条件
 
 - 目标环境为 FlClash（Concord Rust 内核）；全部筛选正则已按 Rust `regex` 语法编写，不含环视。
-- 智能优选使用 `smart` 类型；不支持该类型的内核不能直接使用当前配置。对于不支持 Smart 的版本，可在自行维护的脚本副本中将 `PORTABLE_SMART_TYPE` 替换为 `url-test`，并重新验证。
-- `default-selected`、`empty-fallback`、进程规则及正则语法的支持情况与客户端和内核版本相关；`default-selected` 与 `empty-fallback` 已在目标环境实机验证生效。
-- 原机场的策略组会被替换。如果现有链式代理依赖未保留的原策略组，或节点名称与新策略组冲突，脚本会报告相应问题，而不是擅自改写节点凭据或链路。特殊订阅应先检查依赖关系。
+智能优选使用 `smart` 类型；不支持该类型的内核不能直接使用当前配置。
+
+对于不支持 Smart 的版本，可在自行维护的脚本副本中将 `PORTABLE_SMART_TYPE` 替换为 `url-test`，并重新验证。
+`default-selected`、`empty-fallback`、进程规则及正则语法的支持情况与客户端和内核版本相关；
+
+`default-selected` 与 `empty-fallback` 已在目标环境实机验证生效。
+原机场的策略组会被替换。如果现有链式代理依赖未保留的原策略组，或节点名称与新策略组冲突，脚本会报告相应问题，而不是擅自改写节点凭据或链路。
+
+特殊订阅应先检查依赖关系。
 
 ### 隐私与使用范围
 
-脚本不内置账号、节点密码或个人订阅地址，不执行外部 JavaScript，也不包含向作者上传用户配置的逻辑。客户端运行仍会访问配置中列出的 DNS 服务、健康检查地址、规则源及图标地址，这是配置正常工作的网络依赖。
+脚本不内置账号、节点密码或个人订阅地址，不执行外部 JavaScript，也不包含向作者上传用户配置的逻辑。
+
+客户端运行仍会访问配置中列出的 DNS 服务、健康检查地址、规则源及图标地址，这是配置正常工作的网络依赖。
 
 请使用可信节点和规则源，遵守所在地法律法规与各服务的使用条款，不公开分享含有私人订阅凭据的原始配置文件。
 
@@ -435,16 +483,24 @@ v2 精简选项架构：每个业务组只保留与业务相关的出口。需�
 
 ## 测试与维护
 
-v2.0.0 提交前已用 Node.js 执行断言校验，覆盖：静态订阅、仅 Provider 订阅、混合订阅、缺失部分地区订阅均能正常执行 `main(config)`；准确生成 36 个策略组、50 条规则、27 个规则提供器且无悬空引用；全部 `filter` / `exclude-filter` 不含环视；边界用例“🇬🇧 GB 10Gbps”“香港专线节点01”不被排除、“剩余流量：100GB”“官网：example.com”被排除、“深港-美国01”只归入美国组；Microsoft 默认 DIRECT、TikTok 不含香港、PayPal 不含自动测速组与默认代理、规则不含 `muse.ai` 与 `127.0.0.0/8` 且包含 `GEOIP,CN,DIRECT`。
+v2.0.0 提交前已用 Node.js 执行断言校验，覆盖：静态订阅、仅 Provider 订阅、混合订阅、缺失部分地区订阅均能正常执行 `main(config)`；
 
-模拟测试不代表已在所有 FlClash / Concord 版本、运行模式或具体节点上完成实机验证。第三方规则是否持续可用、所有图标的实际呈现及服务连接情况，以客户端运行结果为准。
+准确生成 36 个策略组、50 条规则、27 个规则提供器且无悬空引用；全部 `filter` / `exclude-filter` 不含环视；
+
+边界用例“🇬🇧 GB 10Gbps”“香港专线节点01”不被排除、“剩余流量：100GB”“官网：example.com”被排除、“深港-美国01”只归入美国组；
+
+Microsoft 默认 DIRECT、TikTok 不含香港、PayPal 不含自动测速组与默认代理、规则不含 `muse.ai` 与 `127.0.0.0/8` 且包含 `GEOIP,CN,DIRECT`。
+
+模拟测试不代表已在所有 FlClash / Concord 版本、运行模式或具体节点上完成实机验证。
+
+第三方规则是否持续可用、所有图标的实际呈现及服务连接情况，以客户端运行结果为准。
 
 ## 来源与致谢
 
 - [FlClash](https://github.com/concord-net/FlClash) — 客户端项目。
 - [Mihomo](https://github.com/MetaCubeX/mihomo) — 代理内核及配置机制。
-- [clash-verge-script](https://github.com/xiaolin-007/clash-verge-script) — DNS 架构参考。
-- [Qure](https://github.com/Koolson/Qure) 和 [Qure Style SVG](https://github.com/aaANDkk/Qure_Style_SVG) — 策略组图标。
+[clash-verge-script](https://github.com/xiaolin-007/clash-verge-script) — DNS 架构参考。
+[Qure](https://github.com/Koolson/Qure) 和 [Qure Style SVG](https://github.com/aaANDkk/Qure_Style_SVG) — 策略组图标。
 - 所有远程规则集的维护者 — 具体仓库及文件参见上方规则清单。
 
 第三方规则、图标及相关资源的著作权和使用许可，以各自项目的声明为准。Nico Flow 是独立配置项目，与所引用的客户端、服务及图标项目不存在官方关联。
