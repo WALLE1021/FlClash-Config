@@ -1,7 +1,7 @@
 /**
- * FlClash Portable Profile v1.1.0
+ * FlClash Portable Profile v1.2.0
  * 日期：2026-12-27
- * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；图标按用户指定链接配置。
+ * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；五个通用组使用统一线性 SVG；业务与地区图标保持原样。
  * 规则与组名称以提供的截图为准；Smart 类型针对截图中支持 Smart 的 FlClash 内核。
  * DNS 参考 xiaolin-007/clash-verge-script（采用其国内/国外 DoH、fake-ip、分流解析架构）。
  * 不调用外部 JS、不传输用户配置；规则由客户端从固定公开 URL 更新。
@@ -71,11 +71,11 @@ var PORTABLE_EXCLUSIONS = [
 ];
 var PORTABLE_NOTICE = PORTABLE_EXCLUSIONS.join("`");
 var PORTABLE_ICONS = {
-  "Proxy": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Proxy.svg",
-  "Selector": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png",
-  "Auto": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg",
-  "Fallback": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Fal.svg",
-  "Smart": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png",
+  "默认代理": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-proxy.svg",
+  "手动选择": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-selector.svg",
+  "延迟优选": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-auto.svg",
+  "故障转移": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-fallback.svg",
+  "智能优选": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-smart.svg",
   "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT.svg",
   "Claude": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg",
   "Muse": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg",
@@ -130,7 +130,7 @@ function portableExcluded(name) {
 function portableRegionList(nodes, idx) {
   return nodes.filter(function(n){return portableMatch(n,PORTABLE_REGIONS[idx].pattern);});
 }
-// 代表节点：地区交错取样；不做未经用户授权的主动测速。
+// 地区交错排序：保留原故障转移优先级，不限制有效节点总数，也不主动测速。
 function portableInterleave(lists, limit) {
   var a=[], i=0;
   while(a.length<limit && lists.some(function(x){return x.length>i;})) {
@@ -191,7 +191,7 @@ function portableProviders() {
   Object.keys(PORTABLE_SOURCES).forEach(function(n,i){
     p[n]={type:"http",behavior:"classical",format:"yaml",interval:86400,
       url:PORTABLE_SOURCES[n],path:"./ruleset/flclash-portable/"+("0"+(i+1)).slice(-2)+".yaml",
-      proxy:"Proxy"};
+      proxy:"默认代理"};
   });
   return p;
 }
@@ -222,7 +222,7 @@ function portableRules() {
     "RULE-SET,google-play,GooglePlay","RULE-SET,Google,Google","RULE-SET,Apple,Apple",
     "RULE-SET,Microsoft,Microsoft","RULE-SET,SteamCN,SteamCN","RULE-SET,Steam,Steam",
     "RULE-SET,PayPal,PayPal","RULE-SET,GlobalMedia,GlobalMedia","RULE-SET,ChinaMax,DIRECT",
-    "MATCH,Proxy"
+    "MATCH,默认代理"
   ];
   return rules;
 }
@@ -244,7 +244,8 @@ function main(config) {
   var aiOrder=[3,2,1]; // US > JP > SG
   var aiFilter=aiOrder.map(function(i){return PORTABLE_REGIONS[i].pattern;}).join("`");
   var aiNodes=portableUnique(by[3].slice(0,5).concat(by[2].slice(0,3),by[1].slice(0,2)));
-  var failNodes=portableInterleave(by.concat([other]),12);
+  // 全量故障转移：地区组及未归类节点取并集，覆盖全部通过排除筛选的真实节点。
+  var failNodes=portableInterleave(by.concat([other]),real.length);
 
   // Provider-only 客户端无法在脚本执行阶段取得远端节点列表，交由内核过滤。
   // 对动态 provider 使用 use+filter；不从它的 URL 下载或读取凭据。
@@ -253,10 +254,10 @@ function main(config) {
   function regionalDefault(i, fallbacks) {
     var primary=has(i)?region(i):null;
     for(var j=0;!primary&&j<fallbacks.length;j++){if(has(fallbacks[j]))primary=region(fallbacks[j]);}
-    return primary||"Proxy";
+    return primary||"默认代理";
   }
   // 普通业务组选项排列固定；默认项用 default-selected 表达，不打乱选项顺序。
-  var common=["Proxy","Selector","Auto","Fallback","Smart"];
+  var common=["默认代理","手动选择","延迟优选","故障转移","智能优选"];
   var orderedRegions=PORTABLE_REGION_ORDER.map(region);
   var orderedOptions=common.concat(orderedRegions);
   function business(name,first,direct) {
@@ -274,12 +275,12 @@ function main(config) {
     groups.push(portableSelection(name,choices,null,null,defaultGroup));
   }
 
-  // Proxy 是总入口，不允许引用自身；其余组依次为通用策略及五个地区组。
-  groups.push(portableSelection("Proxy",orderedOptions.filter(function(n){return n!=="Proxy";}),null,null,"Smart"));
-  groups.push(portableNodeSelection("Selector",real,providerNames,""));
-  groups.push(portableAutomatic("Auto","url-test",real,providerNames,"",900,true));
-  groups.push(portableAutomatic("Fallback","fallback",failNodes,providerNames,"",1200,true));
-  groups.push(portableAutomatic("Smart",PORTABLE_SMART_TYPE,real,providerNames,"",900,true));
+  // 默认代理是总入口，不允许引用自身；其余组依次为通用策略及五个地区组。
+  groups.push(portableSelection("默认代理",orderedOptions.filter(function(n){return n!=="默认代理";}),null,null,"智能优选"));
+  groups.push(portableNodeSelection("手动选择",real,providerNames,""));
+  groups.push(portableAutomatic("延迟优选","url-test",real,providerNames,"",900,true));
+  groups.push(portableAutomatic("故障转移","fallback",failNodes,providerNames,"",1200,true));
+  groups.push(portableAutomatic("智能优选",PORTABLE_SMART_TYPE,real,providerNames,"",900,true));
 
   aiBusiness("ChatGPT",3);
   aiBusiness("Claude",3);
@@ -299,7 +300,7 @@ function main(config) {
   business("Netflix",region(1),false);
   business("Disney",region(0),false);
   business("TikTok",region(2),false);
-  business("Spotify","Proxy",false);
+  business("Spotify","默认代理",false);
   business("BiliBili","DIRECT",true);
   business("Github",hk,false);
   business("GooglePlay",hk,false);
