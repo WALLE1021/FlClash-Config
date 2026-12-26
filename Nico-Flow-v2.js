@@ -1,5 +1,5 @@
 /**
- * Nico Flow v2.0.0
+ * Nico Flow v2.0.1
  * 日期：2026-12-27
  * 独立并行版本：与 v1.2.6（Nico-Flow.js / flclash.js）并存，互不覆盖；入口仍为 main(config)，直接绑定到机场订阅配置，不含任何机场地址或节点凭据。
  * 适配 FlClash（Concord Rust 内核）：全部 filter / exclude-filter 正则不使用前后向环视，改用 Rust regex 兼容的非捕获边界写法；保留 smart 类型、default-selected 与 empty-fallback（实机已验证生效）。
@@ -122,6 +122,19 @@ function portableObj(x) { return x && typeof x === "object" && !Array.isArray(x)
 function portableMatch(s, pat) {
   return new RegExp(pat.replace(/^\(\?i\)/,""),"i").test(s);
 }
+// AI 专线静态取样偏好：名称含专线/优化/精品/高速优先，倍率越低越优先；同分保持订阅顺序。
+function portableAiPick(list,limit) {
+  function score(n) {
+    var v=0;
+    if(/专线|專線|优化|優化|精品|高速|直连|直連/.test(n))v-=2;
+    var m=n.match(/(?:倍率\s*[:：]?\s*|x|×)(\d+(?:\.\d+)?)/i);
+    if(m)v+=parseFloat(m[1]);
+    return v;
+  }
+  return list.map(function(n,i){return {n:n,i:i,s:score(n)};})
+    .sort(function(a,b){return a.s-b.s||a.i-b.i;})
+    .slice(0,limit).map(function(x){return x.n;});
+}
 function portableExcluded(name) {
   return PORTABLE_EXCLUSIONS.some(function(p){return portableMatch(name,p);});
 }
@@ -213,6 +226,11 @@ function portableRules() {
   var rules=[
     "IP-CIDR,0.0.0.0/32,REJECT,no-resolve","IP-CIDR6,::/128,REJECT,no-resolve",
     "AND,((IN-TYPE,TUN),(DST-PORT,853)),REJECT",
+    // 私有网段内嵌直连，不依赖远程 Lan 规则集加载成功。
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve","IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve","IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve","IP-CIDR6,fe80::/10,DIRECT,no-resolve",
     "RULE-SET,Lan,DIRECT",
     // 应用进程规则直接内嵌（无 inline 提供器）；社交应用须先匹配进程，以免 Meta 共用域名抢占策略。
     "PROCESS-NAME,com.openai.chatgpt,ChatGPT","PROCESS-NAME,com.anthropic.claude,Claude",
@@ -257,7 +275,7 @@ function main(config) {
   var other=real.filter(function(n){return covered.indexOf(n)<0;});
   var aiOrder=[3,2,1]; // US > JP > SG
   var aiFilter=aiOrder.map(function(i){return PORTABLE_REGIONS[i].pattern;}).join("`");
-  var aiNodes=portableUnique(by[3].slice(0,5).concat(by[2].slice(0,3),by[1].slice(0,2)));
+  var aiNodes=portableUnique(portableAiPick(by[3],5).concat(portableAiPick(by[2],3),portableAiPick(by[1],2)));
   // 全量故障转移：地区组及未归类节点取并集，覆盖全部通过排除筛选的真实节点。
   var failNodes=portableInterleave(by.concat([other]),real.length);
 
@@ -284,14 +302,11 @@ function main(config) {
   function business(name,choices,defaultSelected) {
     groups.push(portableSelection(name,choices,null,null,defaultSelected));
   }
-  function aiBusiness(name,firstIndex) {
-    var preferred=[firstIndex].concat(aiOrder.filter(function(i){return i!==firstIndex;}));
-    var valid=preferred.filter(has).map(region);
+  function aiBusiness(name) {
     // 每个 AI 服务组只引用 AI 专线和新、日、美三个地区 Selector，禁止混入裸节点或港、台。
-    // AI 组的选项顺序固定为 AI 专线、美、新、日；实际默认项仍按服务原设定。
+    // 默认走 AI 专线（fallback 自动切换），地区组作手动备选，避免默认选中单个节点后故障不切换。
     var choices=[PORTABLE_AI,region(3),region(1),region(2)];
-    var defaultGroup=valid.length?valid[0]:PORTABLE_AI;
-    groups.push(portableSelection(name,choices,null,null,defaultGroup));
+    groups.push(portableSelection(name,choices,null,null,PORTABLE_AI));
   }
 
   // 默认代理是总入口，不允许引用自身；其余组依次为通用策略及五个地区组。
@@ -301,10 +316,10 @@ function main(config) {
   groups.push(portableAutomatic("故障转移","fallback",failNodes,providerNames,"",1200,true));
   groups.push(portableAutomatic("智能优选",PORTABLE_SMART_TYPE,real,providerNames,"",900,true));
 
-  aiBusiness("ChatGPT",3);
-  aiBusiness("Claude",3);
-  aiBusiness("Muse",2);
-  aiBusiness("Gemini",3);
+  aiBusiness("ChatGPT");
+  aiBusiness("Claude");
+  aiBusiness("Muse");
+  aiBusiness("Gemini");
   groups.push(portableSelection("AI服务",[PORTABLE_AI,region(3),region(1),region(2)],null,null,PORTABLE_AI));
 
   // 业务组（20 个）：选项按业务精简，默认项用 default-selected 表达，不打乱选项顺序。
@@ -314,9 +329,9 @@ function main(config) {
   business("Reddit",["默认代理",HK,SG,US],pickDefault(0,[1,3],"默认代理"));
   business("Telegram",["默认代理",HK,SG,"手动选择"],pickDefault(1,[0],"默认代理"));
   business("Youtube",["默认代理",HK,SG,JP,TW,US],pickDefault(0,[1,2,4,3],"默认代理"));
-  business("Netflix",[HK,SG,JP,TW,US,"手动选择"],SG);
-  business("Disney",[HK,SG,JP,TW,US,"手动选择"],HK);
-  business("TikTok",[SG,JP,TW,US,"手动选择"],JP);
+  business("Netflix",[HK,SG,JP,TW,US,"手动选择"],pickDefault(1,[0,2,4,3],"手动选择"));
+  business("Disney",[HK,SG,JP,TW,US,"手动选择"],pickDefault(0,[1,2,4,3],"手动选择"));
+  business("TikTok",[SG,JP,TW,US,"手动选择"],pickDefault(2,[1,4,3],"手动选择"));
   business("Spotify",["默认代理",HK,SG,JP,US],"默认代理");
   business("BiliBili",["DIRECT",HK,TW],"DIRECT");
   business("Github",["默认代理",HK,SG,JP],pickDefault(0,[1,2],"默认代理"));
