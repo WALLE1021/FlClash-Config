@@ -56,7 +56,7 @@ var PORTABLE_REGIONS = [
     "pattern": "(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|united\\s*states|los\\s*angeles|san\\s*jose|seattle|new\\s*york|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo)(?:[^a-z]|$)"
   },
   {
-    "name": "🇹🇼 Taiwan",
+    "name": "🇨🇳 Taiwan",
     "pattern": "(?i)🇹🇼|台湾|台灣|台北|臺北|新北|彰化|高雄|台中|臺中|taiwan|hinet|(?:^|[^a-z])(?:twn?|tpe)(?:[^a-z]|$)"
   }
 ];
@@ -106,7 +106,7 @@ var PORTABLE_ICONS = {
   "🇸🇬 Singapore": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Singapore.svg",
   "🇯🇵 Japan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg",
   "🇺🇸 United States": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg",
-  "🇹🇼 Taiwan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg",
+  "🇨🇳 Taiwan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg",
   "⭐ AI专线": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg"
 };
 var PORTABLE_HEALTH = "https://www.gstatic.com/generate_204";
