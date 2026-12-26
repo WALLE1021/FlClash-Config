@@ -1,5 +1,11 @@
 # Nico Flow
 
+![Version](https://img.shields.io/badge/version-v2.0.1-blue)
+![Core](https://img.shields.io/badge/core-FlClash%20Concord-orange)
+![Groups](https://img.shields.io/badge/groups-36-green)
+![Rules](https://img.shields.io/badge/rules-57-green)
+![RuleSets](https://img.shields.io/badge/rule--sets-27-green)
+
 面向 FlClash（Concord Rust 内核）的个性化网络分流脚本。
 
 **一套配置，适配不同的节点订阅。**
@@ -17,6 +23,22 @@ Nico Flow 是一个以 JavaScript 形式提供的代理配置模板。
 | 策略组 | 分流规则 | 远程规则集 | 内嵌进程规则集 |
 | :---: | :---: | :---: | :---: |
 | 36 | 57 | 27 | 0 |
+
+### 架构总览
+
+```mermaid
+flowchart LR
+    SUB["节点订阅<br/>机场 / 自建"] --> MAIN["main(config)<br/>Nico-Flow-v2.js"]
+    MAIN --> G["36 个策略组"]
+    MAIN --> R["57 条分流规则"]
+    MAIN --> P["27 个远程规则集"]
+    MAIN --> D["DNS + Sniffer"]
+    G --> OUT["节点出口"]
+    R --> G
+    P --> R
+```
+
+节点来源与分流策略分离：换订阅只换左边，右边的策略体系不变。
 
 ## 快速开始
 
@@ -74,6 +96,21 @@ Nico Flow 的入口函数为 `main(config)`，接收客户端解析后的代理�
 **内核适配**：全部筛选正则兼容 Concord 的 Rust `regex` 引擎，不使用前后向环视。
 
 ## 策略组体系
+
+```mermaid
+flowchart TD
+    DEF["默认代理<br/>总入口"] --> AUTO["手动选择 / 延迟优选<br/>故障转移 / 智能优选"]
+    DEF --> REG["地区组<br/>港 · 新 · 日 · 台 · 美"]
+    AI["AI 组 ×5"] --> LINE["⭐ AI专线<br/>fallback"]
+    AI --> REG
+    BIZ["业务组 ×20<br/>精简选项"] --> DEF
+    BIZ --> REG
+    AUTO --> NODE["真实节点"]
+    REG --> NODE
+    LINE --> NODE
+```
+
+36 组分四层：通用组管总入口，AI 组走专线，业务组按业务选出口，地区组与自动组落到真实节点。
 
 ### 1. 通用策略组
 
@@ -258,6 +295,21 @@ Nico Flow v2 在规则模式下生成 57 条匹配规则，并配置 27 个远�
 
 规则按从上到下的顺序匹配，主要结构如下：
 
+```mermaid
+flowchart TD
+    A["连接进入"] --> B{"私有网段 / 局域网?"}
+    B -- 是 --> DIRECT["DIRECT 直连"]
+    B -- 否 --> C{"应用进程命中?<br/>AI / Threads / Instagram"}
+    C -- 是 --> APP["对应业务组"]
+    C -- 否 --> D{"AI 核心域名 / 远程规则集命中?"}
+    D -- 是 --> APP
+    D -- 否 --> E{"ChinaMax / GEOIP CN?"}
+    E -- 是 --> DIRECT
+    E -- 否 --> F["MATCH → 默认代理"]
+```
+
+越靠前优先级越高：先保局域网直连，再按应用与域名精准分流，最后国内兜底、其余走默认代理。
+
 1. 拒绝未指定地址流量（`0.0.0.0/32`、`::/128`），并阻止 TUN 入站中目的端口为 853 的连接。
 2. 内嵌私有网段（10/8、172.16/12、192.168/16、100.64/10、169.254/16、fc00::/7、fe80::/10）直接直连，不依赖远程规则；其后局域网规则（Lan）匹配后直连。
 3. 直接内嵌 6 条应用进程规则：ChatGPT、Claude、Muse、Gemini、Threads、instagram 的 Android 包名优先匹配，减少共享域名造成的分流冲突。
@@ -339,6 +391,18 @@ v2 不再内嵌 `muse.ai`，Muse 的域名覆盖由远程 MuseAI 规则集负责
 
 ## DNS 配置
 
+```mermaid
+flowchart LR
+    Q["域名查询"] --> POL{"Lan / ChinaMax 域名?"}
+    POL -- 是 --> CN["国内 DoH<br/>223.5.5.5 · doh.pub"]
+    POL -- 否 --> FG["境外 DoH<br/>1.1.1.1 · dns.google"]
+    CN --> FAKE["Fake-IP<br/>198.18.0.1/16"]
+    FG --> FAKE
+    FAKE --> RULE["按规则选出口"]
+```
+
+国内域名走国内解析、境外域名走境外解析，Fake-IP 让分流规则先于真实解析生效。
+
 DNS 配置参考 [clash-verge-script](https://github.com/xiaolin-007/clash-verge-script) 的国内外 DNS 分离、DoH 与 Fake-IP 设计，并由本脚本重新生成。
 
 | 关键设置 | 配置 |
@@ -394,6 +458,15 @@ v2 新增 sniffer 覆盖，脚本会写入 `config.sniffer`，替换原订阅的
 业务及地区图标主要来自 Qure 与 Qure Style SVG 图标项目，通过远程地址由客户端加载，可能受客户端版本、网络访问和本地缓存影响。
 
 ## v2.0.1 与 v1.2.6 的差异
+
+```mermaid
+timeline
+    title 版本演进
+    v1.2.6 : 36 组全选项 : 52 条规则 : 环视正则
+    v2.0.0 : Concord 适配 : 业务选项精简 : DNS + Sniffer 覆盖
+    v2.0.1 : 流媒体缺区回落 : AI 默认走专线 : 局域网内嵌直连
+```
+
 
 | 项目 | v1.2.6 | v2.0.1 |
 | --- | --- | --- |
