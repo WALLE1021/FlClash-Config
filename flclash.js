@@ -1,7 +1,7 @@
 /**
- * FlClash Portable Profile v1.2.0
+ * FlClash Portable Profile v1.2.1
  * 日期：2026-12-27
- * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；五个通用组使用统一线性 SVG；业务与地区图标保持原样。
+ * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；五个通用组恢复原有图标；中文组名、全量故障转移及排除筛选保持原样。
  * 规则与组名称以提供的截图为准；Smart 类型针对截图中支持 Smart 的 FlClash 内核。
  * DNS 参考 xiaolin-007/clash-verge-script（采用其国内/国外 DoH、fake-ip、分流解析架构）。
  * 不调用外部 JS、不传输用户配置；规则由客户端从固定公开 URL 更新。
@@ -71,11 +71,11 @@ var PORTABLE_EXCLUSIONS = [
 ];
 var PORTABLE_NOTICE = PORTABLE_EXCLUSIONS.join("`");
 var PORTABLE_ICONS = {
-  "默认代理": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-proxy.svg",
-  "手动选择": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-selector.svg",
-  "延迟优选": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-auto.svg",
-  "故障转移": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-fallback.svg",
-  "智能优选": "https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/icon-smart.svg",
+  "默认代理": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Proxy.svg",
+  "手动选择": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png",
+  "延迟优选": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg",
+  "故障转移": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Fal.svg",
+  "智能优选": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png",
   "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT.svg",
   "Claude": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg",
   "Muse": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg",
