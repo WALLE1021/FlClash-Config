@@ -1,5 +1,5 @@
 /**
- * FlClash Portable Profile v1.2.4
+ * FlClash Portable Profile v1.2.5
  * 日期：2026-12-27
  * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；五个通用组统一为无前缀四字中文名称，智能优选使用 ULB 图标；AI 组选项依次为 AI 专线、美、新、日；全量故障转移及排除筛选保持原样。
  * 规则与组名称以提供的截图为准；Smart 类型针对截图中支持 Smart 的 FlClash 内核。
@@ -76,7 +76,7 @@ var PORTABLE_ICONS = {
   "延迟优选": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg",
   "故障转移": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Loop.svg",
   "智能优选": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ULB.png",
-  "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT.svg",
+  "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT%281%29.svg",
   "Claude": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg",
   "Muse": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg",
   "Gemini": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg",
