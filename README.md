@@ -54,7 +54,6 @@ Nico Flow 的入口函数为 `main(config)`，接收客户端解析后的代理�
 | --- | --- |
 | [Nico-Flow-v2.js](./Nico-Flow-v2.js) | 当前最新脚本 v2.0.1（Concord 内核适配、精简选项架构） |
 | [README.md](./README.md) | 项目说明（本文，以 v2.0.1 为准） |
-| [README-v2.md](./README-v2.md) | v2 独立说明文档 |
 | [Nico-Flow.js](./Nico-Flow.js) | v1.2.6 脚本，保持原样 |
 | [flclash.js](./flclash.js) | v1.2.6 兼容旧订阅地址的同版本副本，保持原样 |
 
