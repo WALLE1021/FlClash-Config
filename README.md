@@ -630,6 +630,222 @@ v2 覆盖写入 `config.sniffer`，替换原订阅的 sniffer 定义。
 
 业务与地区图标主要来自 Qure 与 Qure Style SVG 项目，经远程地址由客户端加载。实际呈现受客户端版本、网络访问与本地缓存影响。
 
+**默认代理** <img src="https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Direct.png" width="24" alt="默认代理">
+
+```text
+https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Direct.png
+```
+
+**手动选择** <img src="https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png" width="24" alt="手动选择">
+
+```text
+https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+```
+
+**延迟优选** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg" width="24" alt="延迟优选">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg
+```
+
+**故障转移** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Loop.svg" width="24" alt="故障转移">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Loop.svg
+```
+
+**智能优选** <img src="https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ULB.png" width="24" alt="智能优选">
+
+```text
+https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ULB.png
+```
+
+**ChatGPT** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT%281%29.svg" width="24" alt="ChatGPT">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT%281%29.svg
+```
+
+**Claude** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg" width="24" alt="Claude">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg
+```
+
+**Muse** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg" width="24" alt="Muse">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg
+```
+
+**Gemini** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg" width="24" alt="Gemini">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg
+```
+
+**AI服务** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg" width="24" alt="AI服务">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg
+```
+
+**Threads** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg" width="24" alt="Threads">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg
+```
+
+**instagram** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg" width="24" alt="instagram">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg
+```
+
+**X** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg" width="24" alt="X">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg
+```
+
+**Reddit** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg" width="24" alt="Reddit">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg
+```
+
+**Telegram** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Telegram.svg" width="24" alt="Telegram">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Telegram.svg
+```
+
+**Youtube** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/YouTube.svg" width="24" alt="Youtube">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/YouTube.svg
+```
+
+**Netflix** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Netflix.svg" width="24" alt="Netflix">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Netflix.svg
+```
+
+**Disney** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Disney%2B.svg" width="24" alt="Disney">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Disney%2B.svg
+```
+
+**TikTok** <img src="https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png" width="24" alt="TikTok">
+
+```text
+https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png
+```
+
+**Spotify** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Spotify.svg" width="24" alt="Spotify">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Spotify.svg
+```
+
+**BiliBili** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg" width="24" alt="BiliBili">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg
+```
+
+**Github** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg" width="24" alt="Github">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg
+```
+
+**GooglePlay** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg" width="24" alt="GooglePlay">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg
+```
+
+**Google** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Google.svg" width="24" alt="Google">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Google.svg
+```
+
+**Apple** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Apple.svg" width="24" alt="Apple">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Apple.svg
+```
+
+**Microsoft** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg" width="24" alt="Microsoft">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg
+```
+
+**SteamCN** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg" width="24" alt="SteamCN">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg
+```
+
+**Steam** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg" width="24" alt="Steam">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg
+```
+
+**PayPal** <img src="https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" width="24" alt="PayPal">
+
+```text
+https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png
+```
+
+**GlobalMedia** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Media.svg" width="24" alt="GlobalMedia">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Media.svg
+```
+
+**🇭🇰 Hong Kong** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Hong_Kong.svg" width="24" alt="🇭🇰 Hong Kong">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Hong_Kong.svg
+```
+
+**🇸🇬 Singapore** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Singapore.svg" width="24" alt="🇸🇬 Singapore">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Singapore.svg
+```
+
+**🇯🇵 Japan** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg" width="24" alt="🇯🇵 Japan">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg
+```
+
+**🇺🇸 United States** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg" width="24" alt="🇺🇸 United States">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg
+```
+
+**🇨🇳 Taiwan** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg" width="24" alt="🇨🇳 Taiwan">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg
+```
+
+**⭐ AI专线** <img src="https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg" width="24" alt="⭐ AI专线">
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg
+```
+
 ---
 
 <a id="versions"></a>
