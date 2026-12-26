@@ -15,7 +15,7 @@
 
 | 策略组 | 分流规则 | 远程规则集 | 内嵌进程规则集 |
 | :---: | :---: | :---: | :---: |
-| **36** | **57** | **27** | **0**** |
+| **36** | **57** | **27** | **0** |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#1e3a8a','lineColor':'#2563eb','fontSize':'14px'}}}%%
@@ -29,6 +29,12 @@ flowchart LR
     P --> R
     G --> OUT["节点出口"]
 ```
+
+<p align="center">
+  <img src="./preview.png" width="360" alt="NicoFlow 在 FlClash 中的代理栏（白天模式，节选）">
+</p>
+
+<p align="center">FlClash 代理栏效果（白天模式，节选前 9 个策略组）</p>
 
 ## 📑 目录
 
