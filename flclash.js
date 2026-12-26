@@ -1,7 +1,7 @@
 /**
- * FlClash Portable Profile v1.0.0
- * 日期：2026-12-26
- * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址/节点凭据/策略组图标。
+ * FlClash Portable Profile v1.1.0
+ * 日期：2026-12-27
+ * 入口：main(config)；直接绑定到机场订阅配置，不含任何机场地址或节点凭据；图标按用户指定链接配置。
  * 规则与组名称以提供的截图为准；Smart 类型针对截图中支持 Smart 的 FlClash 内核。
  * DNS 参考 xiaolin-007/clash-verge-script（采用其国内/国外 DoH、fake-ip、分流解析架构）。
  * 不调用外部 JS、不传输用户配置；规则由客户端从固定公开 URL 更新。
@@ -38,15 +38,76 @@ var PORTABLE_SOURCES = {
 };
 
 var PORTABLE_REGIONS = [
-  {name:"🇭🇰 Hong Kong", pattern:"香港|香港特别行政区|🇭🇰|Hong[ _.-]*Kong|(^|[^A-Za-z])(?:HK|HKG)([^A-Za-z]|$)"},
-  {name:"🇸🇬 Singapore", pattern:"新加坡|狮城|獅城|🇸🇬|Singapore|(^|[^A-Za-z])(?:SG|SGP|SIN)([^A-Za-z]|$)"},
-  {name:"🇯🇵 Japan", pattern:"日本|东京|東京|大阪|名古屋|埼玉|福冈|福岡|🇯🇵|Japan|Tokyo|Osaka|Nagoya|(^|[^A-Za-z])(?:JP|JPN|NRT|HND|KIX)([^A-Za-z]|$)"},
-  {name:"🇺🇸 United States", pattern:"美国|美國|美西|美东|美東|洛杉矶|洛杉磯|纽约|紐約|西雅图|西雅圖|圣何塞|舊金山|旧金山|🇺🇸|United[ _.-]*States|America|Los[ _.-]*Angeles|San[ _.-]*Francisco|San[ _.-]*Jose|Seattle|New[ _.-]*York|(^|[^A-Za-z])(?:US|USA|LAX|SFO|SJC|SEA|JFK)([^A-Za-z]|$)"},
-  {name:"🇹🇼 Taiwan", pattern:"台湾|台灣|臺灣|台北|臺北|高雄|🇹🇼|Taiwan|Taipei|(^|[^A-Za-z])(?:TW|TWN|TPE)([^A-Za-z]|$)"}
+  {
+    "name": "🇭🇰 Hong Kong",
+    "pattern": "(?i)🇭🇰|港|(?<![a-z])hk(?![a-z])|hong\\s*kong"
+  },
+  {
+    "name": "🇸🇬 Singapore",
+    "pattern": "(?i)🇸🇬|新加坡|狮城|獅城|(?<![a-z])sg(?![a-z])|singapore"
+  },
+  {
+    "name": "🇯🇵 Japan",
+    "pattern": "(?i)🇯🇵|日本|东京|東京|大阪|埼玉|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka"
+  },
+  {
+    "name": "🇺🇸 United States",
+    "pattern": "(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|圣何塞|西雅图|硅谷|纽约|(?<![a-z])usa?(?![a-z])|united\\s*states"
+  },
+  {
+    "name": "🇹🇼 Taiwan",
+    "pattern": "(?i)🇹🇼|台湾|台灣|台北|新北|彰化|(?<![a-z])tw(?![a-z])|taiwan"
+  }
 ];
+// 策略组顺序：港、新、日、台、美；内部地区索引保留旧版以兼容默认策略。
+var PORTABLE_REGION_ORDER = [0,1,2,4,3];
 var PORTABLE_AI = "⭐ AI专线";
-// 提示/套餐节点仅从生成的策略组排除，原机场节点定义保留。
-var PORTABLE_NOTICE = "剩余流量|剩餘流量|剩余|剩餘|流量重置|到期|过期|過期|有效期|订阅信息|訂閱資訊|套餐|官网|官網|官方网站|客服|公告|通知|请更新|請更新|请勿|請勿|维护公告|維護公告|群组|群組|expire|expiration|remaining|traffic[ _.-]*left|reset[ _.-]*date|subscription[ _.-]*(?:info|status)|official[ _.-]*website";
+// 多条表达式在 Mihomo / Concord 配置中以反引号分隔；逗号只用于用户输入分隔。
+var PORTABLE_EXCLUSIONS = [
+  "(?i)剩余|剩餘|已用|GB|节点|流量\\s*[:：]|traffic|remaining",
+  "(?i)到期|过期|過期|有效期|expir",
+  "(?i)重置|reset",
+  "(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|website|telegram|(?<![a-z])tg(?![a-z])"
+];
+var PORTABLE_NOTICE = PORTABLE_EXCLUSIONS.join("`");
+var PORTABLE_ICONS = {
+  "Proxy": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Proxy.svg",
+  "Selector": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png",
+  "Auto": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg",
+  "Fallback": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Fal.svg",
+  "Smart": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png",
+  "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT.svg",
+  "Claude": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg",
+  "Muse": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg",
+  "Gemini": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg",
+  "AI服务": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg",
+  "Threads": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg",
+  "instagram": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg",
+  "X": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg",
+  "Reddit": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg",
+  "Telegram": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Telegram.svg",
+  "Youtube": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/YouTube.svg",
+  "Netflix": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Netflix.svg",
+  "Disney": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Disney%2B.svg",
+  "TikTok": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png",
+  "Spotify": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Spotify.svg",
+  "BiliBili": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg",
+  "Github": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg",
+  "GooglePlay": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg",
+  "Google": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Google.svg",
+  "Apple": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Apple.svg",
+  "Microsoft": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg",
+  "SteamCN": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg",
+  "Steam": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg",
+  "PayPal": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png",
+  "GlobalMedia": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Media.svg",
+  "🇭🇰 Hong Kong": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Hong_Kong.svg",
+  "🇸🇬 Singapore": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Singapore.svg",
+  "🇯🇵 Japan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg",
+  "🇺🇸 United States": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg",
+  "🇹🇼 Taiwan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg",
+  "⭐ AI专线": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg"
+};
 var PORTABLE_HEALTH = "https://www.gstatic.com/generate_204";
 var PORTABLE_AI_HEALTH = "https://chatgpt.com/cdn-cgi/trace";
 
@@ -56,7 +117,16 @@ var PORTABLE_SMART_TYPE = "smart";
 
 function portableUnique(a) { return a.filter(function(v,i){return a.indexOf(v)===i;}); }
 function portableObj(x) { return x && typeof x === "object" && !Array.isArray(x); }
-function portableMatch(s, pat) { return new RegExp(pat,"i").test(s); }
+// 组配置保留完整原始正则。脚本预筛选使用等价单次匹配边界，兼容 JS 引擎。
+function portableMatch(s, pat) {
+  var compatible = pat.replace(/^\(\?i\)/,"")
+    .replace(/\(\?<!\[a-z\]\)/g,"(?:^|[^a-z])")
+    .replace(/\(\?!\[a-z\]\)/g,"(?:[^a-z]|$)");
+  return new RegExp(compatible,"i").test(s);
+}
+function portableExcluded(name) {
+  return PORTABLE_EXCLUSIONS.some(function(p){return portableMatch(name,p);});
+}
 function portableRegionList(nodes, idx) {
   return nodes.filter(function(n){return portableMatch(n,PORTABLE_REGIONS[idx].pattern);});
 }
@@ -69,20 +139,26 @@ function portableInterleave(lists, limit) {
   }
   return a;
 }
-function portableSelection(name, members, use, options) {
+function portableSelection(name, members, use, options, defaultSelected) {
   var obj={name:name,type:"select",proxies:portableUnique(members)};
   if(use && use.length) obj.use=use.slice();
   if(options) Object.keys(options).forEach(function(k){obj[k]=options[k];});
   if(!obj.proxies.length && !(obj.use&&obj.use.length))obj.proxies=["REJECT"];
-  if(obj.proxies.length)obj["default-selected"]=obj.proxies[0];
+  if(obj.proxies.length)obj["default-selected"]=obj.proxies.indexOf(defaultSelected)>=0?defaultSelected:obj.proxies[0];
   return obj;
+}
+function portableNodeSelection(name,members,use,filter) {
+  var options={"empty-fallback":"REJECT","exclude-filter":PORTABLE_NOTICE};
+  if(filter)options.filter=filter;
+  return portableSelection(name,members,use,options);
 }
 function portableAutomatic(name,type,members,use,filter,interval,lazy,url) {
   var obj={name:name,type:type,interval:interval,timeout:8000,lazy:lazy,"max-failed-times":2,url:url||PORTABLE_HEALTH,
-    "empty-fallback":"REJECT"};
+    "empty-fallback":"REJECT","exclude-filter":PORTABLE_NOTICE};
+  if(filter)obj.filter=filter;
   if(members.length)obj.proxies=portableUnique(members);
-  if(use.length){obj.use=use.slice();obj["exclude-filter"]="(?i)"+PORTABLE_NOTICE;if(filter)obj.filter="(?i)"+filter;}
-  if(!members.length)obj.proxies=["REJECT"];
+  if(use.length)obj.use=use.slice();
+  if(!members.length&&!use.length)obj.proxies=["REJECT"];
   if(type==="url-test")obj.tolerance=50;
   return obj;
 }
@@ -157,7 +233,7 @@ function main(config) {
   var providers=portableObj(config["proxy-providers"])?config["proxy-providers"]:{};
   var providerNames=Object.keys(providers);
   var everyName=nodes.filter(function(p){return portableObj(p)&&typeof p.name==="string"&&p.name.trim();}).map(function(p){return p.name;});
-  var real=portableUnique(everyName.filter(function(n){return !portableMatch(n,PORTABLE_NOTICE)&&["DIRECT","REJECT","REJECT-DROP","PASS","COMPATIBLE","GLOBAL"].indexOf(n)<0;}));
+  var real=portableUnique(everyName.filter(function(n){return !portableExcluded(n)&&["DIRECT","REJECT","REJECT-DROP","PASS","COMPATIBLE","GLOBAL"].indexOf(n)<0;}));
   if(!real.length&&!providerNames.length)throw Error("机场配置中没有可供选择的真实节点或 proxy-providers");
   if(everyName.length!==portableUnique(everyName).length)throw Error("机场配置的节点名称有重复，请先处理原订阅");
   var groups=[];
@@ -166,7 +242,7 @@ function main(config) {
   var covered=portableUnique([].concat.apply([],by));
   var other=real.filter(function(n){return covered.indexOf(n)<0;});
   var aiOrder=[3,2,1]; // US > JP > SG
-  var aiFilter=aiOrder.map(function(i){return "(?:"+PORTABLE_REGIONS[i].pattern+")";}).join("|");
+  var aiFilter=aiOrder.map(function(i){return PORTABLE_REGIONS[i].pattern;}).join("`");
   var aiNodes=portableUnique(by[3].slice(0,5).concat(by[2].slice(0,3),by[1].slice(0,2)));
   var failNodes=portableInterleave(by.concat([other]),12);
 
@@ -179,23 +255,28 @@ function main(config) {
     for(var j=0;!primary&&j<fallbacks.length;j++){if(has(fallbacks[j]))primary=region(fallbacks[j]);}
     return primary||"Proxy";
   }
+  // 普通业务组选项排列固定；默认项用 default-selected 表达，不打乱选项顺序。
+  var common=["Proxy","Selector","Auto","Fallback","Smart"];
+  var orderedRegions=PORTABLE_REGION_ORDER.map(region);
+  var orderedOptions=common.concat(orderedRegions);
   function business(name,first,direct) {
-    var choices=[first,"Proxy","Selector","Auto","Fallback","Smart"].concat(rn);
+    var choices=orderedOptions.slice();
     if(direct)choices.push("DIRECT");
-    groups.push(portableSelection(name,choices));
+    groups.push(portableSelection(name,choices,null,null,first));
   }
   function aiBusiness(name,firstIndex) {
     var preferred=[firstIndex].concat(aiOrder.filter(function(i){return i!==firstIndex;}));
     var valid=preferred.filter(has).map(region);
-    // AI 不自动切换到港、台或通用策略。缺失可用地区时保持 REJECT。
-    var choices=(valid.length?valid:[PORTABLE_AI]).concat([PORTABLE_AI],preferred.map(region),aiNodes);
-    groups.push(portableSelection(name,choices));
+    // 每个 AI 服务组只引用 AI 专线和新、日、美三个地区 Selector，禁止混入裸节点或港、台。
+    // 地区选项遵循统一顺序；实际默认项仍按服务原设定。
+    var choices=[PORTABLE_AI,region(1),region(2),region(3)];
+    var defaultGroup=valid.length?valid[0]:PORTABLE_AI;
+    groups.push(portableSelection(name,choices,null,null,defaultGroup));
   }
 
-  // 截图的前五组；仅 Proxy 引用其余通用组，避免循环。
-  groups.push(portableSelection("Proxy",["Smart","Selector","Auto","Fallback"]));
-  groups.push(portableSelection("Selector",real,providerNames,
-    {"empty-fallback":"REJECT","exclude-filter":"(?i)"+PORTABLE_NOTICE}));
+  // Proxy 是总入口，不允许引用自身；其余组依次为通用策略及五个地区组。
+  groups.push(portableSelection("Proxy",orderedOptions.filter(function(n){return n!=="Proxy";}),null,null,"Smart"));
+  groups.push(portableNodeSelection("Selector",real,providerNames,""));
   groups.push(portableAutomatic("Auto","url-test",real,providerNames,"",900,true));
   groups.push(portableAutomatic("Fallback","fallback",failNodes,providerNames,"",1200,true));
   groups.push(portableAutomatic("Smart",PORTABLE_SMART_TYPE,real,providerNames,"",900,true));
@@ -204,7 +285,7 @@ function main(config) {
   aiBusiness("Claude",3);
   aiBusiness("Muse",2);
   aiBusiness("Gemini",3);
-  groups.push(portableSelection("AI服务",[PORTABLE_AI].concat(aiOrder.map(region),aiNodes)));
+  groups.push(portableSelection("AI服务",[PORTABLE_AI,region(1),region(2),region(3)],null,null,PORTABLE_AI));
 
   // 业务组：首选项取自截图；常规服务可手动改变默认地区，地区限制服务不自动跨区。
   var hk=regionalDefault(0,[1,2,3,4]);
@@ -231,10 +312,16 @@ function main(config) {
   business("PayPal",hk,true);
   business("GlobalMedia",hk,false);
 
-  PORTABLE_REGIONS.forEach(function(r,i){
-    groups.push(portableAutomatic(r.name,"fallback",by[i],providerNames,r.pattern,1200,true));
+  // 地区均为 Selector；实际节点来自机场订阅并按指定表达式筛选。
+  PORTABLE_REGION_ORDER.forEach(function(i){
+    var r=PORTABLE_REGIONS[i];
+    groups.push(portableNodeSelection(r.name,by[i],providerNames,r.pattern));
   });
+  // AI 专线本身是底层节点组，不能引用自身或上层 AI 服务组，避免循环。
   groups.push(portableAutomatic(PORTABLE_AI,"fallback",aiNodes,providerNames,aiFilter,600,true,PORTABLE_AI_HEALTH));
+  groups.forEach(function(g){
+    if(PORTABLE_ICONS[g.name])g.icon=PORTABLE_ICONS[g.name];
+  });
 
   // 避免机场节点与生成组重名导致内核解析错误。不要静默改节点名或节点凭据。
   var groupNames=groups.map(function(g){return g.name;});
