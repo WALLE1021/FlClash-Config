@@ -1,0 +1,30 @@
+name: Validate NicoFlow Scripts
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Syntax & Offline Regression Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check script syntax
+        run: |
+          node --check Nico-Flow-Full.js
+          node --check Nico-Flow-Standard.js
+          node --check Nico-Flow-Lite.js
+
+      - name: Run regression tests
+        run: node tests/regression.js

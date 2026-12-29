@@ -2,7 +2,7 @@
 
 # NicoFlow · FlClash 自动分流与覆写脚本
 
-![版本](https://img.shields.io/badge/NicoFlow-v2.0.4-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
+![版本](https://img.shields.io/badge/NicoFlow-v2.0.5-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
 
 NicoFlow 是一款为 FlClash 设计的 JavaScript 覆写脚本，支持节点自动分组、智能选择、故障转移、AI 专线、流媒体分流和独立应用出口管理。
 
@@ -823,7 +823,7 @@ flowchart TD
 
 **🔍 问题表现**：绑定或应用后报错，配置没有按脚本生成。
 
-**可能原因**：静态节点全部被过滤且不存在 proxy-providers、节点重名、链式代理循环等，脚本会中止生成并报错。无可用节点时的实际错误信息为：
+**可能原因**：静态节点全部被过滤且不存在 `proxy-providers`、节点重名、与内置保留名（`DIRECT`/`REJECT`/`REJECT-DROP`/`PASS`/`COMPATIBLE`/`GLOBAL`）或策略组重名、静态节点 `dialer-proxy` 或动态 Provider 的 `proxy` / `override.dialer-proxy` 引用了已被移除的旧策略组、或存在确定性循环依赖时，脚本会中止生成并报错（校验失败不会修改原始 `config`）。无可用节点时的实际错误信息为：
 
 ```text
 机场配置中没有可供选择的真实节点或 proxy-providers
@@ -831,8 +831,8 @@ flowchart TD
 
 **🛠️ 解决方法**：
 
-1. 查看错误日志，确认具体报错；
-2. 按报错检查订阅节点名称、重名与链式引用；
+1. 查看错误日志，确认具体报错（错误信息仅含名称与字段路径，不输出服务器、密码或订阅地址）；
+2. 按报错检查订阅节点名称、重名、内置保留名冲突、链式代理与 Provider 代理引用；
 3. 需要先恢复使用时，把「扩展脚本」改选为「无」解除绑定，恢复原始配置；
 4. 修正订阅后重新绑定并应用。
 
@@ -966,7 +966,14 @@ flowchart TD
 
 AI 策略组只有 ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan 四个选项，没有手动选择、默认代理或 DIRECT。AI 专线也不会回退到直连或通用代理。
 
-静态取样上限为美国 5 个、日本 3 个、新加坡 2 个。动态 Provider 节点不受此数量限制，也不保证严格地区顺序。空组 REJECT、节点存在但健康检查全部失败、健康检查正常但业务不可用，是三种不同情况。
+静态取样上限为美国 5 个、日本 3 个、新加坡 2 个。动态 Provider 节点不受此数量限制，也不保证严格地区顺序。排障时请先区分六类不同情况：
+
+1. **策略组没有节点**：筛选后无有效成员，空组使用 `empty-fallback: REJECT`；
+2. **策略组存在节点但健康检查全部失败**：不等于必然拒绝连接，具体回退行为取决于内核实现；
+3. **健康检查成功但实际 AI 服务不可用**：`chatgpt.com/cdn-cgi/trace` 返回 200 仅代表检测地址可达，不能证明 Claude、Muse、Gemini 或其他 AI 服务可用；
+4. **动态 Provider 尚未完成加载**：脚本生成阶段无法确认远端节点列表，需等待客户端拉取完成；
+5. **远程规则集下载或解析失败**：会导致域名未按预期进入 AI 组或配置异常；
+6. **原始订阅旧策略组引用失效**：脚本会中止生成并报告具体 Provider 或节点字段。
 
 **🛠️ 解决方法**：
 
@@ -1218,12 +1225,12 @@ AI 策略组只有 ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、
 
 **🔍 问题表现**：脚本生成时报错中止。
 
-**可能原因**：脚本会校验节点重名、组名冲突与链式代理（dialer-proxy）循环，异常时中止生成。脚本不会擅自改名或改引用。
+**可能原因**：脚本会校验节点重名、与策略组或内置保留名（`DIRECT`/`REJECT`/`REJECT-DROP`/`PASS`/`COMPATIBLE`/`GLOBAL`）冲突、`dialer-proxy` / Provider `proxy` / `override.dialer-proxy` 失效引用，以及确定性循环依赖，异常时中止生成且不提前修改原始 `config`。空白的 `dialer-proxy` / `proxy` 会在校验通过后按未设置处理（在浅拷贝上移除）；存在其他有效出口（如 `DIRECT` 或独立静态节点）的潜在依赖不会误报为确定循环。脚本不会擅自改名或改引用。
 
 **🛠️ 解决方法**：
 
-1. 检查订阅中是否有重名节点、节点与策略组同名、链式引用成环；
-2. 修正订阅或联系服务商；
+1. 检查订阅中是否有重名节点、节点与策略组或内置保留名同名；
+2. 检查报错中指出的节点或动态订阅字段，修正失效的旧策略组引用或链式循环；
 3. 需要先恢复使用时解除绑定。
 
 **✅ 如何确认已解决**：配置正常生成，无校验报错。
@@ -1273,14 +1280,15 @@ NicoFlow 版本（Standard / Lite / Full）：
 | `mode` | 设置为 `rule`（规则模式） |
 | `find-process-mode` | 设置为 `strict` |
 
-原始节点定义、Proxy Provider、Hosts 及其他未涉及参数按原订阅保留。脚本不修改节点服务器、端口与凭据，但会校验重名与链式代理循环，异常时报错中止。
+原始节点定义、Proxy Provider、Hosts 及其他未涉及参数按原订阅保留。脚本不修改节点服务器、端口与凭据，会在写回配置前统一校验重名、内置保留名冲突、策略组与规则引用、`dialer-proxy` / Provider 代理引用与确定性循环依赖，失败时中止生成且不提前修改原始 `config`。空白 `dialer-proxy` / Provider `proxy` 会在校验通过后按未设置处理（通过浅拷贝移除）；纯动态 Provider 模式下，无静态成员的 `select` 策略组省略空 `proxies: []` 与无效 `default-selected`，仅输出 `use`。
 
 ### 兼容性说明
 
 - 面向 FlClash（Concord 内核）编写，写入配置的正则按 Rust regex 兼容处理，不使用前后向环视与反向引用；
 - Standard 与 Full 的智能优选使用 Smart 类型，旧内核可能不支持，处理见[Smart 类型不支持](#faq-smart-unsupported)；
 - 不承诺所有机场订阅均可兼容：节点名称无地区标识、特殊链式代理、自定义覆写都可能影响结果；
-- 节点地区按名称识别，不代表已验证真实出口 IP；
+- 节点地区按名称识别，不代表已验证真实出口 IP 地理位置；
+- 动态 Provider 内部节点名在脚本生成阶段不可见，无法验证其内部 `dialer-proxy` 引用是否有效；
 - 不承诺所有 AI 服务始终可用、所有流媒体均可解锁，或使用指定地区节点后账号一定不受风控；
 - 远程规则集由第三方维护，不承诺始终可用。
 
@@ -1426,11 +1434,9 @@ BiliBili 与 SteamCN 命中规则集时默认直连，GitHub 指向默认代理�
 <details>
 <summary><strong>🌍 地区识别与节点筛选机制</strong></summary>
 
-地区按节点名称识别，覆盖中文、英文、繁体、旗帜 emoji、城市与机场代码。静态节点必须恰好命中一个地区才进入该地区组；同时命中多个地区的中转/歧义节点不进入任一地区组与 AI 专线静态取样，但保留在通用组。未命中五地区的节点同样保留在通用组。
+地区关键词由统一数据源 `PORTABLE_REGION_DEFS` 维护，静态分类、动态地区 `filter` / `exclude-filter` 与 AI 专线动态歧义排除同源生成。关键词按旗帜与国名、城市名、国家/地区缩写、机场代码、运营商关键词与弱识别词分组；台湾新增 `taipei` 与 `臺灣`，香港保留单字「港」但排除「南港」「小港」（避免台北南港、臺北南港、高雄小港等台湾地名触发港台双命中），美国保留机场代码 `SEA`（`SG-SEA` 等歧义组合保守排除）。静态节点必须恰好命中一个地区才进入该地区组；多地区中转/歧义节点不进入任一地区组与 AI 专线，但保留在通用组。名称识别不等于真实出口 IP 地理位置验证。
 
-动态 Provider 由内核 filter/exclude-filter 筛选：地区组排除其他四地区正则以减少歧义；城市/机场代码组合（如 LAX-TYO）仍可能漏检。名称识别不等于真实出口验证。
-
-伪节点排除：剩余流量、到期、重置、官网/公告/教程等名称不进入策略组。节点重名、与策略组重名、链式代理循环会报错中止；Provider 内部节点的链式引用在脚本阶段不可见，无法完整验证。
+公告/伪节点排除规则（三版一致）：`reset`、`expir`、`traffic`、`remaining`、`website` 均带严格英文边界；`telegram` / `tg` 仅在群组、频道、客服、公告等通知语境下排除（保留 `Telegram专线`、`TG 日本专线` 等真实节点）；`GB`/`TB` 仅在流量/配额语境、比例格式或纯容量公告中排除（保留 `香港 10GB 专线`、`US 1Gbps` 等速率/规格节点）；纯链接公告行会被排除。节点重名、与策略组或内置保留名重名、失效的 `dialer-proxy` / Provider 代理引用与确定性循环依赖会报错中止；Provider 内部节点的链式引用在脚本阶段不可见，无法完整验证。
 
 </details>
 
@@ -1440,40 +1446,40 @@ BiliBili 与 SteamCN 命中规则集时默认直连，GitHub 指向默认代理�
 香港：
 
 ```regex
-(?i)🇭🇰|港|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|hong\s*kong|kowloon|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)
+(?i)🇭🇰|香港|hong\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)
 ```
 
 新加坡：
 
 ```regex
-(?i)🇸🇬|新加坡|狮城|獅城|樟宜|singapore|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)
+(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)
 ```
 
 日本：
 
 ```regex
-(?i)🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|软银|軟銀|japan|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)
+(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)
 ```
 
 美国：
 
 ```regex
-(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|拉斯維加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|united\s*states|los\s*angeles|san\s*jose|seattle|new\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)
+(?i)🇺🇸|美国|美國|美西|美东|美東|united\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\s*angeles|san\s*jose|seattle|new\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)
 ```
 
 台湾（组名使用 🇨🇳，识别包含 🇹🇼）：
 
 ```regex
-(?i)🇹🇼|台湾|台灣|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taiwan|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)
+(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)
 ```
 
 伪节点排除（四段）：
 
 ```regex
-(?i)剩余|剩餘|已用|\d+(?:\.\d+)?\s*(?:GB|TB)(?:[^a-z]|$)|流量\s*[:：]|traffic|remaining
-(?i)到期|过期|過期|有效期|expir
-(?i)重置|reset
-(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|website|telegram|(?:^|[^a-z])tg(?:[^a-z]|$)
+(?i)剩余|剩餘|已用|流量\s*[:：]|^\s*\d+(?:\.\d+)?\s*(?:GB|TB)\s*$|\d+(?:\.\d+)?\s*(?:GB|TB)\s*/\s*\d+(?:\.\d+)?\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\s*[:：]?\s*\d+(?:\.\d+)?\s*(?:GB|TB)(?:[^a-z]|$)|\d+(?:\.\d+)?\s*(?:GB|TB)\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)
+(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)
+(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)
+(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\s*[:：]?\s*(?:telegram|tg)(?:[^a-z]|$)|^\s*(?:https?://|t\.me/)\S*\s*$
 ```
 
 </details>
@@ -1483,7 +1489,7 @@ BiliBili 与 SteamCN 命中规则集时默认直连，GitHub 指向默认代理�
 
 静态节点按美国最多 5 个、日本最多 3 个、新加坡最多 2 个取样，保持美国 → 日本 → 新加坡的故障转移优先顺序。每地区内低倍率优先，未标注倍率按 1 倍计；同倍率时名称含「专线/优化/精品/高速/直连」等词者优先，再保持订阅顺序。倍率优先只是静态排序规则，不代表低倍率节点速度或稳定性更好。
 
-动态 Provider 节点不受 5/3/2 数量限制，也不做倍率排序，由内核按 Provider 顺序追加，排序不能保证严格遵循美国、日本、新加坡顺序。静态多地区歧义节点保守排除；动态筛选仍有部分城市代码组合无法完全识别。动态筛选无法保证识别全部歧义节点，个别歧义节点仍可能进入 AI 专线。
+动态 Provider 节点不受 5/3/2 数量限制，也不做倍率排序，由内核按 Provider 顺序追加，不保证严格遵循美国、日本、新加坡顺序。AI 专线动态歧义排除与静态地区识别由统一词库 `PORTABLE_REGION_DEFS` 生成（共 15 条无环视表达式），覆盖旗帜、国名、城市、缩写、机场代码、运营商关键词及单字符分隔组合（含数字分隔，如 `US1JP`、`LAX-TYO`、`洛杉矶-东京`、`软银-美国`、`SG-SEA`），同时保留严格英文边界避免误排 `日本-PLUS`、`USDT 日本01`、`ASUS 日本` 等节点。对于未收录的特殊命名或机场自定义简称，仍可能存在识别残余差异。
 
 AI 专线为 Fallback 类型，空组时 `empty-fallback: REJECT`，不回退直连、通用代理或未指定地区。
 
@@ -2233,21 +2239,30 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Au
 <details>
 <summary><strong>🧪 测试、性能与已知限制</strong></summary>
 
-测试日期 2026-12-27，执行环境为 Node.js 模拟。验证状态如下：
+测试日期 2026-12-29，执行环境为 Node.js v22.23.5 与 Rust `regex` 1.x（`rustc 1.100.0`）。验证状态如下：
 
 | 测试项目 | 验证状态 | 说明 |
 |---|---|---|
-| JavaScript 语法检查 | 已完成 | 三版脚本 |
-| Node.js 模拟执行 | 已完成 | 组数、规则数、规则集数、默认项、引用完整性 |
-| 配置结构检查 | 已完成 | 代表域名第一匹配、2000 节点模拟 |
-| Rust regex 编译 | 已完成 | 配置内正则 |
+| JavaScript 语法检查 | 已完成 | 三版脚本（`node --check`） |
+| Node.js 自动化回归测试 | 已完成 | `node tests/regression.js`（55 项全通过） |
+| Rust `regex` 编译与匹配 | 已完成 | 全部 24 条唯一配置正则通过编译与用例验证 |
+| 第三方资源检测 | 已完成 | `node tests/check-resources.js`（66 个 URL 全可达，1 条兼容性告警） |
 | Concord 内核运行 | 未系统完成 | 以实际设备结果为准 |
 | FlClash 真机验证 | 未系统完成 | 三版均未系统完成 |
 | 桌面端与 GitHub 移动端渲染 | 未系统完成 | 尚无实际渲染测试记录 |
 
-2000 节点模拟生成耗时约：Full 222ms、Standard 157ms、Lite 125ms。模拟生成耗时只反映脚本执行时间，不代表实际网络速度、内存占用或续航表现。
+自动化校验命令（本地与 GitHub Actions）：
 
-已知限制：动态 AI 专线排序不保证严格地区顺序；Provider 内部链式引用无法在脚本阶段完整验证；空组 REJECT 不等于全部节点故障后必然拒绝；地区识别依赖名称；ChinaLite 覆盖小于 ChinaMax；Standard 分类共享出口不能保证所有平台同时满足地区要求；Lite 不保证 AI 与流媒体固定出口。
+```bash
+node tests/regression.js        # 离线回归测试与 100/500/2000/5000 节点性能基准
+node tests/check-resources.js   # 第三方规则集与图标定期/手动检查（独立于基础回归）
+```
+
+仓库配置了两套 GitHub Actions 工作流：`.github/workflows/validate.yml` 在 `push` 与 `pull_request` 时运行语法与离线回归测试（只读权限，不依赖第三方资源实时在线状态）；`.github/workflows/check-resources.yml` 支持手动触发及每周一 UTC 04:00 定期检测第三方规则集与图标可用性、YAML 格式、域名重叠及宽泛域名覆盖。
+
+性能中位数（Node v22.23.5，预热 2 次；≤2000 节点测 9 次，5000 节点测 5 次）：Full 约 100/500/2000/5000 节点 = 4.9 / 23.6 / 98.9 / 312.3 ms；Standard 约 4.3 / 21.4 / 86.9 / 252.5 ms；Lite 约 1.0 / 4.3 / 23.0 / 85.5 ms。模拟耗时仅反映脚本执行时间，不代表实际网络速度、内存占用或续航表现。
+
+已知限制：动态 AI 专线排序不保证严格地区顺序；Provider 内部链式引用无法在脚本阶段完整验证；空组 REJECT 不等于全部节点故障后必然拒绝；AI 健康检查可达不代表 Claude、Muse、Gemini 等全部服务可用；地区识别依赖名称，不等同出口 IP 地理位置验证；Claude 远程规则集含 `PROCESS-NAME-WILDCARD` 条目，Concord 内核兼容性待实机确认；ChinaLite 覆盖小于 ChinaMax；Standard 分类共享出口不能保证所有平台同时满足地区要求；Lite 不保证 AI 与流媒体固定出口。
 
 </details>
 
@@ -2259,30 +2274,30 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Au
 
 ## 📝 更新记录
 
-Full、Standard、Lite 是产品版本差异；v1.2.6、v2.0.1、v2.0.4 是技术迭代历史。
+Full、Standard、Lite 是产品版本差异；v1.2.6、v2.0.1、v2.0.4、v2.0.5 是技术迭代历史。
 
-当前版本（v2.0.4 基准）重要变化：
+**当前版本：v2.0.5（2026-12-29 · 稳定性修复与工程质量改进）**
 
-- 新增 Full / Standard / Lite 三个独立产品版本；
-- Standard 标准化业务分类分组，Lite 规则集轻量化；
-- 地区三态识别与 AI 专线筛选改进；
-- 链式代理循环检测；
-- 倍率识别边界修复；
-- 三版本独立规则缓存目录。
-
-产品分层带来的变化属于 Standard / Lite 的设计，不属于 Full 原始 v2.0.4 代码自身的功能变化。
+- **动态 Provider 引用与循环检测**：统一校验 `proxy-providers.*.proxy`、`proxy-providers.*.override.dialer-proxy`、`rule-providers.*.proxy` 与 `proxies[].dialer-proxy`；区分被移除的旧策略组与未知目标，并新增确定性下载依赖循环检测（存在 `DIRECT` 或独立出口时不误报）；
+- **统一三版运行时引用校验**：Standard、Full 补齐并统一 `portableValidate`，完整校验重名、内置保留名冲突、自引用、循环、`default-selected`、`empty-fallback`、`use`、`RULE-SET`、规则目标（含 `AND`/`OR`/`NOT`/`MATCH`/`no-resolve`）及 DNS `nameserver-policy` 引用；校验失败不修改原始 `config`；
+- **AI 专线与地区识别同源化**：统一地区关键词数据源 `PORTABLE_REGION_DEFS`，AI 专线动态歧义排除覆盖城市、机场代码、运营商及单字符分隔组合（含数字分隔如 `US1JP`、`LAX-TYO`、`软银-美国`、`SG-SEA`），同时保留严格英文边界；
+- **台湾识别与边界修复**：补充 `taipei`、`臺灣`，修复 `台北南港` / `臺北南港` / `高雄小港` 因单字「港」触发的港台双命中（保留 `港` 与 `SEA` 识别）；
+- **公告节点排除精细化**：`reset`、`expir`、`traffic`、`remaining`、`website` 补齐严格英文边界；`telegram`/`tg` 与 `GB`/`TB` 结合通知/配额语境判断，避免误删 `Telegram专线`、`Preset US`、`US 1Gbps`、`香港 10GB 专线` 等真实节点；
+- **内置保留名与空字段处理**：三版统一抽出 `PORTABLE_BUILTIN`，节点与内置保留名冲突提前报错；空 `dialer-proxy` / Provider `proxy` 仅在校验通过后的浅拷贝上移除；
+- **纯动态 Provider 输出一致性**：无静态成员但有 `use` 时，`select` 策略组省略空 `proxies: []` 与无效 `default-selected`；
+- **自动化测试与资源检查**：新增 `tests/regression.js`、`tests/check-resources.js` 与两套 GitHub Actions 工作流；清理失效注释引用。
 
 <details>
-<summary><strong>📝 历史版本对照（v1.2.6 → v2.0.4）</strong></summary>
+<summary><strong>📝 历史版本对照（v1.2.6 → v2.0.5）</strong></summary>
 
-| 项目 | v1.2.6 | v2.0.4（Full 基准） |
-|---|---|---|
-| 策略组 | 36 组全选项 | 36 组精简选项 |
-| 内置规则 | 52 条 | 65 条 |
-| 地区识别 | 环视正则 | Rust regex 兼容边界写法 |
-| 业务默认 | 固定默认 | 地区存在性三态选择，受限业务空组 REJECT |
-| AI 出口 | 地区组 | ⭐ AI专线静态 5/3/2 取样 |
-| 安全校验 | 基础 | 重名、组名冲突、链式循环检测 |
+| 项目 | v1.2.6 | v2.0.4（Full 基准） | v2.0.5（Full / Standard / Lite） |
+|---|---|---|---|
+| 策略组 | 36 组全选项 | 36 组精简选项 | 36 / 15 / 3 组（不变） |
+| 内置规则 | 52 条 | 65 条 | 65 / 67 / 73 条（不变） |
+| 地区识别 | 环视正则 | Rust regex 兼容边界 | 同源词库 + 台湾/南港/AI 动态歧义修复 |
+| 公告排除 | 宽泛匹配 | 宽泛匹配 | 边界 + 语境精准过滤 |
+| 运行时校验 | 基础 | 仅静态重名与循环 | 三版统一 16 项校验 + Provider 依赖循环检测 |
+| 自动化测试 | 无 | 手工脚本 | `tests/regression.js` + `check-resources.js` + CI |
 
 </details>
 
