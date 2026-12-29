@@ -4,7 +4,7 @@
 
 ![版本](https://img.shields.io/badge/NicoFlow-v2.0.4-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
 
-NicoFlow 是一款为 FlClash 设计的开源 JavaScript 覆写脚本，支持节点自动分组、智能选择、故障转移、AI 专线、流媒体分流和独立应用出口管理。
+NicoFlow 是一款为 FlClash 设计的 JavaScript 覆写脚本，支持节点自动分组、智能选择、故障转移、AI 专线、流媒体分流和独立应用出口管理。
 
 提供精简版、通用版和完整版，适用于从初次使用代理工具到需要精细化分流的不同用户。
 
