@@ -1,8 +1,9 @@
 /**
- * NicoFlow Full v2.0.5
+ * NicoFlow Full v2.0.5 draft-fix3
+ * 本稿修复：AI 专线动态筛选误收/漏收节点；家宽组支持繁体「家寬」；兼容 null 代理字段；修正港口误判、补美国词库；补回环直连；AI 专线改为家宽优先、常规美日新兜底；Google DoH 改用 IP。
  * 日期：2026-12-29
  * 入口仍为 main(config)，直接绑定到机场订阅配置，不含任何机场地址或节点凭据。
- * 规格：36 个策略组 / 27 个规则集 / 65 条内置规则，独立缓存目录（./ruleset/nico-flow-v2/）。
+ * 规格：纯静态订阅 28 个策略组（含动态订阅时另加 6 个隐藏子组） / 27 个规则集 / 67 条内置规则，独立缓存目录（./ruleset/nico-flow-v2/）。
  * 适配 FlClash（Concord Rust 内核）：全部 filter / exclude-filter 正则不使用前后向环视与反向引用，
  * 改用 Rust regex 兼容的非捕获边界写法；保留 smart 类型、default-selected 与 empty-fallback。
  * v2.0.5 稳定性修复：
@@ -66,7 +67,7 @@ var PORTABLE_REGION_DEFS = [
     carriers: [],
     asciiCarriers: ["hkt", "hkbn", "hkix"],
     // 保留单字「港」，但排除「南港」「小港」（常见台湾地名台北南港/臺北南港/高雄小港），避免港台双命中。
-    weak: ["(?:^|[^南小])港"]
+    weak: ["(?:^|[^南小空鹿雄隆中])港", "(?:^|[^台臺])中港"]
   },
   {
     name: "🇸🇬 Singapore",
@@ -94,7 +95,7 @@ var PORTABLE_REGION_DEFS = [
     name: "🇺🇸 United States",
     flags: ["🇺🇸"],
     names: ["美国", "美國", "美西", "美东", "美東", "united\\s*states"],
-    cities: ["洛杉矶", "洛杉磯", "圣何塞", "聖何塞", "西雅图", "西雅圖", "硅谷", "矽谷", "纽约", "紐約", "芝加哥", "达拉斯", "達拉斯", "阿什本", "俄勒冈", "俄勒岡", "迈阿密", "邁阿密", "华盛顿", "華盛頓", "凤凰城", "鳳凰城", "休斯顿", "休斯頓", "亚特兰大", "亞特蘭大", "丹佛", "波特兰", "波特蘭", "拉斯维加斯", "底特律", "波士顿", "波士頓", "费城", "費城", "盐湖城", "鹽湖城", "檀香山", "安克雷奇", "los\\s*angeles", "san\\s*jose", "seattle", "new\\s*york", "chicago", "dallas", "phoenix", "houston", "atlanta", "denver", "portland", "las\\s*vegas", "detroit", "boston", "philadelphia", "honolulu", "anchorage"],
+    cities: ["洛杉矶", "洛杉磯", "圣何塞", "聖何塞", "西雅图", "西雅圖", "硅谷", "矽谷", "纽约", "紐約", "芝加哥", "达拉斯", "達拉斯", "阿什本", "俄勒冈", "俄勒岡", "迈阿密", "邁阿密", "华盛顿", "華盛頓", "凤凰城", "鳳凰城", "休斯顿", "休斯頓", "亚特兰大", "亞特蘭大", "丹佛", "波特兰", "波特蘭", "拉斯维加斯", "底特律", "波士顿", "波士頓", "费城", "費城", "盐湖城", "鹽湖城", "檀香山", "安克雷奇", "los\\s*angeles", "san\\s*jose", "旧金山", "舊金山", "san\\s*francisco", "拉斯維加斯", "miami", "washington", "ashburn", "oregon", "silicon\\s*valley", "salt\\s*lake", "seattle", "new\\s*york", "chicago", "dallas", "phoenix", "houston", "atlanta", "denver", "portland", "las\\s*vegas", "detroit", "boston", "philadelphia", "honolulu", "anchorage"],
     abbrs: ["usa?"],
     airports: ["lax", "sjc", "sea", "nyc", "sfo", "ord", "dfw", "iad", "atl", "den", "bos", "mia", "iah", "phx", "las", "dtw", "msp", "slc", "pdx", "hnl", "anc", "ewr", "lga", "phl", "pit", "bwi", "dca", "clt", "mci", "stl", "bna"],
     carriers: [],
@@ -128,12 +129,24 @@ var PORTABLE_REGIONS = PORTABLE_REGION_DEFS.map(function(def){
   return { name: def.name, pattern: portableBuildRegionPattern(def) };
 });
 // 策略组顺序：港、新、日、台、美；内部地区索引保留旧版以兼容默认策略。
+// AI 专线筛选：美/日/新且含家宽。地区词由 PORTABLE_REGION_DEFS 同源生成（含城市、机场代码、运营商），
+// 英文缩写带字母边界（避免 Australia / Russia 误中 us）；代码与「家宽」紧邻的写法单独匹配。
+function portableHomeRegionFilter(def){
+  var home="家[宽寬]";
+  var region=portableBuildRegionPattern(def).replace(/^\(\?i\)/,"");
+  var code=portableRegionCodeExpr(def);
+  return "(?i)(?:"+region+").*"+home+"|"+home+".*(?:"+region+")"+
+    "|(?:^|[^a-z])(?:"+code+")"+home+"|"+home+"(?:"+code+")(?:[^a-z]|$)";
+}
 var PORTABLE_REGION_ORDER = [0,1,2,4,3];
 var PORTABLE_AI = "⭐ AI专线";
+var PORTABLE_HOME = "🏠 家宽节点";
+// 家宽节点筛选：名称含「家宽」或「家寬」即入组（动态 filter 与静态筛选同口径）。
+var PORTABLE_HOME_FILTER = "家[宽寬]";
 // 多条表达式在 Mihomo / Concord 配置中以反引号分隔；逗号只用于用户输入分隔。
 // 流量/容量、reset、expir、telegram/tg 均结合严格边界或公告语境，避免误删真实节点。
 var PORTABLE_EXCLUSIONS = [
-  "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)",
+  "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|(?:^|[^a-z])(?:quota|data|used|left))\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)",
   "(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)",
   "(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)",
   "(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$"
@@ -147,13 +160,7 @@ var PORTABLE_ICONS = {
   "智能优选": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ULB.png",
   "ChatGPT": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT%281%29.svg",
   "Claude": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg",
-  "Muse": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg",
-  "Gemini": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg",
   "AI服务": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg",
-  "Threads": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg",
-  "instagram": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg",
-  "X": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg",
-  "Reddit": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg",
   "Telegram": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Telegram.svg",
   "Youtube": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/YouTube.svg",
   "Netflix": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Netflix.svg",
@@ -161,12 +168,9 @@ var PORTABLE_ICONS = {
   "TikTok": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png",
   "Spotify": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Spotify.svg",
   "BiliBili": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg",
-  "Github": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg",
-  "GooglePlay": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg",
   "Google": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Google.svg",
   "Apple": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Apple.svg",
   "Microsoft": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg",
-  "SteamCN": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg",
   "Steam": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg",
   "PayPal": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png",
   "GlobalMedia": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Media.svg",
@@ -175,7 +179,8 @@ var PORTABLE_ICONS = {
   "🇯🇵 Japan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg",
   "🇺🇸 United States": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg",
   "🇨🇳 Taiwan": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg",
-  "⭐ AI专线": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg"
+  "⭐ AI专线": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg",
+  "🏠 家宽节点": "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Home.svg"
 };
 var PORTABLE_HEALTH = "https://www.gstatic.com/generate_204";
 var PORTABLE_AI_HEALTH = "https://chatgpt.com/cdn-cgi/trace";
@@ -290,7 +295,7 @@ function portableAutomatic(name,type,members,use,filter,interval,lazy,url,expect
 function portableDNS() {
   var domestic=["https://223.5.5.5/dns-query","https://doh.pub/dns-query"];
   // 境外上游仅保留 Cloudflare 与 Google 两家 DoH；国内域名经 nameserver-policy 走国内 DoH。
-  var foreign=["https://1.1.1.1/dns-query","https://dns.google/dns-query"];
+  var foreign=["https://1.1.1.1/dns-query","https://8.8.8.8/dns-query"];
   return {
     enable:true,listen:"127.0.0.1:1053",ipv6:false,"prefer-h3":false,"respect-rules":true,
     "use-system-hosts":false,"cache-algorithm":"arc","enhanced-mode":"fake-ip",
@@ -337,35 +342,36 @@ function portableRules() {
     "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve","IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
     "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
     "IP-CIDR6,fc00::/7,DIRECT,no-resolve","IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve","IP-CIDR6,::1/128,DIRECT,no-resolve",
     "RULE-SET,Lan,DIRECT",
     // 应用进程规则直接内嵌（无 inline 提供器）；社交应用须先匹配进程，以免 Meta 共用域名抢占策略。
     "PROCESS-NAME,com.openai.chatgpt,ChatGPT","PROCESS-NAME,com.anthropic.claude,Claude",
-    "PROCESS-NAME,com.facebook.aura,Muse","PROCESS-NAME,com.google.android.apps.bard,Gemini",
-    "PROCESS-NAME,com.instagram.barcelona,Threads","PROCESS-NAME,com.instagram.android,instagram",
+    "PROCESS-NAME,com.facebook.aura,AI服务","PROCESS-NAME,com.google.android.apps.bard,AI服务",
+    "PROCESS-NAME,com.instagram.barcelona,默认代理","PROCESS-NAME,com.instagram.android,默认代理",
     // 内置基础服务域名，远程规则缓存失效时仍有明确归属。
     "DOMAIN-SUFFIX,chatgpt.com,ChatGPT","DOMAIN-SUFFIX,openai.com,ChatGPT",
     "DOMAIN-SUFFIX,oaistatic.com,ChatGPT","DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT",
     "DOMAIN-SUFFIX,sora.com,ChatGPT","DOMAIN-SUFFIX,claude.ai,Claude",
     "DOMAIN-SUFFIX,claude.com,Claude","DOMAIN-SUFFIX,anthropic.com,Claude",
     "DOMAIN-SUFFIX,claudeusercontent.com,Claude",
-    "DOMAIN-SUFFIX,gemini.google.com,Gemini","DOMAIN-SUFFIX,aistudio.google.com,Gemini",
-    "DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini",
-    // Muse 本地核心域名保底：远程 MuseAI 集失效时仍明确归属 Muse 组（v2.0.2 按需求加回 muse.ai）。
-    "DOMAIN-SUFFIX,muse.ai,Muse","DOMAIN-SUFFIX,meta.ai,Muse",
-    "DOMAIN-SUFFIX,metaaiusercontent.com,Muse",
+    "DOMAIN-SUFFIX,gemini.google.com,AI服务","DOMAIN-SUFFIX,aistudio.google.com,AI服务",
+    "DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI服务",
+    // Muse 本地核心域名保底：远程 MuseAI 集失效时仍明确归属 AI服务 组（v2.0.2 按需求加回 muse.ai）。
+    "DOMAIN-SUFFIX,muse.ai,AI服务","DOMAIN-SUFFIX,meta.ai,AI服务",
+    "DOMAIN-SUFFIX,metaaiusercontent.com,AI服务",
     // Threads / Instagram 本地核心域名保底，优先于远程集与宽泛 Meta 域名，避免共享域名抢占；
     // 不内嵌 fbcdn.net 等 Meta 共享 CDN，以免误伤其他 Meta 服务。
-    "DOMAIN-SUFFIX,threads.net,Threads","DOMAIN-SUFFIX,threads.com,Threads",
-    "DOMAIN-SUFFIX,instagram.com,instagram","DOMAIN-SUFFIX,cdninstagram.com,instagram",
-    "DOMAIN-SUFFIX,ig.me,instagram",
-    "RULE-SET,OpenAI,ChatGPT","RULE-SET,Claude,Claude","RULE-SET,MuseAI,Muse",
-    "RULE-SET,Gemini,Gemini","RULE-SET,AI规则,AI服务",
-    "RULE-SET,threads,Threads","RULE-SET,instagram,instagram","RULE-SET,twitter,X",
-    "RULE-SET,reddit,Reddit","RULE-SET,Telegram,Telegram","RULE-SET,youtube,Youtube",
+    "DOMAIN-SUFFIX,threads.net,默认代理","DOMAIN-SUFFIX,threads.com,默认代理",
+    "DOMAIN-SUFFIX,instagram.com,默认代理","DOMAIN-SUFFIX,cdninstagram.com,默认代理",
+    "DOMAIN-SUFFIX,ig.me,默认代理",
+    "RULE-SET,OpenAI,ChatGPT","RULE-SET,Claude,Claude","RULE-SET,MuseAI,AI服务",
+    "RULE-SET,Gemini,AI服务","RULE-SET,AI规则,AI服务",
+    "RULE-SET,threads,默认代理","RULE-SET,instagram,默认代理","RULE-SET,twitter,默认代理",
+    "RULE-SET,reddit,默认代理","RULE-SET,Telegram,Telegram","RULE-SET,youtube,Youtube",
     "RULE-SET,Netflix,Netflix","RULE-SET,Disney,Disney","RULE-SET,TikTok,TikTok",
-    "RULE-SET,Spotify,Spotify","RULE-SET,BiliBili,BiliBili","RULE-SET,github,Github",
-    "RULE-SET,google-play,GooglePlay","RULE-SET,Google,Google","RULE-SET,Apple,Apple",
-    "RULE-SET,Microsoft,Microsoft","RULE-SET,SteamCN,SteamCN","RULE-SET,Steam,Steam",
+    "RULE-SET,Spotify,Spotify","RULE-SET,BiliBili,BiliBili","RULE-SET,github,默认代理",
+    "RULE-SET,google-play,Google","RULE-SET,Google,Google","RULE-SET,Apple,Apple",
+    "RULE-SET,Microsoft,Microsoft","RULE-SET,SteamCN,DIRECT","RULE-SET,Steam,Steam",
     "RULE-SET,PayPal,PayPal","RULE-SET,GlobalMedia,GlobalMedia","RULE-SET,ChinaMax,DIRECT",
     "GEOIP,CN,DIRECT",
     "MATCH,默认代理"
@@ -492,7 +498,7 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
     var nodeName = (typeof p.name === "string" && p.name.trim()) ? p.name : null;
     var label = nodeName ? "节点「" + nodeName + "」" : "节点[" + idx + "]";
     if (!portableHas(p, "dialer-proxy") || p["dialer-proxy"] === undefined) return;
-    var raw = p["dialer-proxy"];
+    var raw = p["dialer-proxy"] === null ? "" : p["dialer-proxy"];
     if (typeof raw !== "string")
       throw Error(label + "的 dialer-proxy 必须是字符串");
     if (!raw.trim()) {
@@ -516,9 +522,9 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
     if (!portableObj(pv)) return;
     var label = "动态订阅「" + pname + "」";
     if (portableHas(pv, "proxy") && pv.proxy !== undefined) {
-      if (typeof pv.proxy !== "string")
+      if (pv.proxy !== null && typeof pv.proxy !== "string")
         throw Error(label + "的 proxy 必须是字符串");
-      if (!pv.proxy.trim()) {
+      if (pv.proxy === null || !pv.proxy.trim()) {
         strippedProviderProxy[pname] = true;
         hasProviderCopy = true;
       } else if (!isLegalTarget(pv.proxy)) {
@@ -528,7 +534,7 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
       }
     }
     if (portableObj(pv.override) && portableHas(pv.override, "dialer-proxy") && pv.override["dialer-proxy"] !== undefined) {
-      var od = pv.override["dialer-proxy"];
+      var od = pv.override["dialer-proxy"] === null ? "" : pv.override["dialer-proxy"];
       if (typeof od !== "string")
         throw Error(label + "的 override.dialer-proxy 必须是字符串");
       if (!od.trim()) {
@@ -757,10 +763,17 @@ function main(config) {
   var by=PORTABLE_REGIONS.map(function(x,i){return portableRegionList(real,i);});
   var covered=portableUnique([].concat.apply([],by));
   var other=real.filter(function(n){return covered.indexOf(n)<0;});
-  var aiOrder=[3,2,1]; // US > JP > SG
-  var aiFilter=aiOrder.map(function(i){return PORTABLE_REGIONS[i].pattern;}).join("`");
-  // AI 专线不取样：全部美国→全部日本→全部新加坡，同地区保持原订阅顺序。
-  var aiNodes=portableUnique(by[3].concat(by[2],by[1]));
+  // AI 专线（Full 版）：家宽（美→日→新）在前，常规（美→日→新）兜底；不取样，多地区歧义节点仍排除。
+  function isHome(n){return portableMatch(n,PORTABLE_HOME_FILTER);}
+  var aiTiers=[];
+  [true,false].forEach(function(home){
+    [3,2,1].forEach(function(i){
+      aiTiers.push({home:home,idx:i,nodes:by[i].filter(function(n){return isHome(n)===home;})});
+    });
+  });
+  var aiNodes=[].concat.apply([],aiTiers.map(function(t){return t.nodes;}));
+  // 家宽节点：名称含「家宽」的全部静态节点，保持原订阅顺序。
+  var homeNodes=real.filter(function(n){return portableMatch(n,PORTABLE_HOME_FILTER);});
   // 全量故障转移：地区组及未归类节点取并集，覆盖全部通过排除筛选的真实节点。
   var failNodes=portableInterleave(by.concat([other]),real.length);
 
@@ -802,8 +815,8 @@ function main(config) {
     groups.push(portableSelection(name,choices,null,null,PORTABLE_AI));
   }
 
-  // 默认代理是总入口，不允许引用自身；其余组依次为通用策略及五个地区组。
-  groups.push(portableSelection("默认代理",orderedOptions.filter(function(n){return n!=="默认代理";}).concat(["DIRECT"]),null,null,"智能优选"));
+  // 默认代理是总入口，不允许引用自身；子组依次为通用策略、五个地区组、AI 专线与家宽节点，DIRECT 末尾。
+  groups.push(portableSelection("默认代理",orderedOptions.filter(function(n){return n!=="默认代理";}).concat([PORTABLE_AI,PORTABLE_HOME,"DIRECT"]),null,null,"智能优选"));
   groups.push(portableNodeSelection("手动选择",real,providerNames,""));
   groups.push(portableAutomatic("延迟优选","url-test",real,providerNames,"",900,true));
   groups.push(portableAutomatic("故障转移","fallback",failNodes,providerNames,"",1200,true));
@@ -811,15 +824,9 @@ function main(config) {
 
   aiBusiness("ChatGPT");
   aiBusiness("Claude");
-  aiBusiness("Muse");
-  aiBusiness("Gemini");
-  groups.push(portableSelection("AI服务",[PORTABLE_AI,region(3),region(1),region(2)],null,null,PORTABLE_AI));
+  aiBusiness("AI服务");
 
-  // 业务组（20 个）：选项按业务精简，默认项用 default-selected 表达，不打乱选项顺序。
-  business("Threads",["默认代理",HK,SG,US],pickDefault(0,[1,3],"默认代理"));
-  business("instagram",["默认代理",HK,SG,US],pickDefault(0,[1,3],"默认代理"));
-  business("X",["默认代理",HK,SG,JP,US],pickDefault(0,[1,2,3],"默认代理"));
-  business("Reddit",["默认代理",HK,SG,US],pickDefault(0,[1,3],"默认代理"));
+  // 业务组（13 个）：选项按业务精简，默认项用 default-selected 表达，不打乱选项顺序。
   business("Telegram",["默认代理",HK,SG,"手动选择"],pickDefault(1,[0],"默认代理"));
   business("Youtube",["默认代理",HK,SG,JP,TW,US],pickDefault(0,[1,2,4,3],"默认代理"));
   business("Netflix",[HK,SG,JP,TW,US,"手动选择"],pickDefault(1,[0,2,4,3],"手动选择",true));
@@ -827,12 +834,9 @@ function main(config) {
   business("TikTok",[SG,JP,TW,US,"手动选择"],pickDefault(2,[1,4,3],"手动选择",true));
   business("Spotify",["默认代理",HK,SG,JP,US],"默认代理");
   business("BiliBili",["DIRECT",HK,TW],"DIRECT");
-  business("Github",["默认代理",HK,SG,JP],pickDefault(0,[1,2],"默认代理"));
-  business("GooglePlay",["默认代理",HK,JP,TW,US],pickDefault(0,[2,4,3],"默认代理"));
   business("Google",["默认代理",HK,SG,JP,US],pickDefault(0,[1,2,3],"默认代理"));
   business("Apple",["DIRECT","默认代理",HK,US],"DIRECT");
   business("Microsoft",["DIRECT","默认代理",HK,US],"DIRECT");
-  business("SteamCN",["DIRECT","默认代理"],"DIRECT");
   business("Steam",["默认代理",HK,JP,US,"DIRECT"],pickDefault(0,[2,3],"默认代理"));
   business("PayPal",[HK,US,"DIRECT","手动选择"],pickDefault(0,[3],"手动选择",true));
   business("GlobalMedia",["默认代理",HK,SG,JP,US],pickDefault(0,[1,2,3],"默认代理"));
@@ -843,12 +847,34 @@ function main(config) {
     groups.push(portableNodeSelection(r.name,by[i],providerNames,r.pattern,portableRegionExclude(i)));
   });
   // AI 专线本身是底层节点组，不能引用自身或上层 AI 服务组，避免循环。
-  // 动态过滤只允许美/日/新，且排除同时命中港/台或双地区的歧义节点；无符合条件的成员时 empty-fallback 为 REJECT，
-  // 不回退 DIRECT 或通用代理组；有成员但测速全失败时行为由内核决定。
-  // 静态节点为全部美国→全部日本→全部新加坡的严格 Fallback 顺序，不取样不截断；
+  // 动态 filter 只允许美/新/日家宽节点（无环视等价式），exclude-filter 排除港/台与双地区歧义节点；
+  // 无符合条件的成员时 empty-fallback 为 REJECT，不回退 DIRECT 或通用代理组；有成员但测速全失败时行为由内核决定。
+  // 静态节点为全部美国→全部日本→全部新加坡家宽节点的严格 Fallback 顺序，不取样不截断；
   // 动态节点由内核按 Provider 顺序追加，不保证与静态节点完全一致的地区顺序。
   var aiExclude=[PORTABLE_NOTICE,PORTABLE_REGIONS[0].pattern,PORTABLE_REGIONS[4].pattern,portableAiAmbiguityExclude()].join("`");
-  groups.push(portableAutomatic(PORTABLE_AI,"fallback",aiNodes,providerNames,aiFilter,600,true,PORTABLE_AI_HEALTH,"200",aiExclude));
+  if(!providerNames.length){
+    // 纯静态订阅：单个 Fallback 组按列表顺序即可，不加 filter。
+    groups.push(portableAutomatic(PORTABLE_AI,"fallback",aiNodes,[],"",600,true,PORTABLE_AI_HEALTH,"200",aiExclude));
+  }else{
+    // 动态订阅：节点名在脚本阶段不可见，拆成 6 个隐藏子组，由外层 Fallback 保证档位顺序。
+    var tierNames=aiTiers.map(function(t){
+      var name="AI"+(t.home?"家宽":"常规")+" "+region(t.idx);
+      var filter=PORTABLE_REGIONS[t.idx].pattern;
+      if(t.home){
+        // 地区与家宽需同时命中，使用无环视的组合正则。
+        filter=portableHomeRegionFilter(PORTABLE_REGION_DEFS[t.idx]);
+      }
+      var exclude=t.home?aiExclude:aiExclude+"`"+PORTABLE_HOME_FILTER;
+      var g=portableAutomatic(name,"fallback",t.nodes,providerNames,filter,600,true,PORTABLE_AI_HEALTH,"200",exclude);
+      g.hidden=true;
+      groups.push(g);
+      return name;
+    });
+    groups.push({name:PORTABLE_AI,type:"fallback",proxies:tierNames,interval:600,timeout:5000,lazy:true,
+      "max-failed-times":2,url:PORTABLE_AI_HEALTH,"expected-status":"200"});
+  }
+  // 家宽节点：Selector，静态成员为名称含「家宽」的全部节点，动态 filter 同口径；空组 REJECT。
+  groups.push(portableNodeSelection(PORTABLE_HOME,homeNodes,providerNames,PORTABLE_HOME_FILTER));
   groups.forEach(function(g){
     if(PORTABLE_ICONS[g.name])g.icon=PORTABLE_ICONS[g.name];
   });

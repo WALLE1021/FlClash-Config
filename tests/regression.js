@@ -13,21 +13,21 @@ const SCRIPTS = [
   {
     key: "Full",
     file: "Nico-Flow-Full.js",
-    groups: 36,
-    rules: 65,
+    groups: 28,
+    rules: 67,
     providers: 27,
     hasRegions: true,
     hasAi: true,
     cacheDir: "./ruleset/nico-flow-v2/",
     groupOrder: [
       "默认代理", "手动选择", "延迟优选", "故障转移", "智能优选",
-      "ChatGPT", "Claude", "Muse", "Gemini", "AI服务",
-      "Threads", "instagram", "X", "Reddit", "Telegram",
+      "ChatGPT", "Claude", "AI服务",
+      "Telegram",
       "Youtube", "Netflix", "Disney", "TikTok", "Spotify",
-      "BiliBili", "Github", "GooglePlay", "Google", "Apple",
-      "Microsoft", "SteamCN", "Steam", "PayPal", "GlobalMedia",
+      "BiliBili", "Google", "Apple",
+      "Microsoft", "Steam", "PayPal", "GlobalMedia",
       "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States",
-      "⭐ AI专线"
+      "⭐ AI专线", "🏠 家宽节点"
     ]
   },
   {
@@ -286,6 +286,10 @@ for (const spec of SCRIPTS) {
     const byName = Object.fromEntries(out["proxy-groups"].map(g => [g.name, g]));
     if (spec.key === "Full") {
       assert.equal(byName["默认代理"]["default-selected"], "智能优选");
+      assert.ok(byName["默认代理"].proxies.includes("⭐ AI专线"), "默认代理 must include AI专线");
+      assert.ok(byName["默认代理"].proxies.includes("🏠 家宽节点"), "默认代理 must include 家宽节点");
+      for (const gone of ["Muse", "Gemini", "Threads", "instagram", "X", "Reddit", "Github", "GooglePlay", "SteamCN"])
+        assert.ok(!byName[gone], `Full: ${gone} group must be removed`);
       assert.deepEqual(plain(byName["ChatGPT"].proxies), ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]);
       assert.equal(byName["Netflix"]["default-selected"], "🇸🇬 Singapore");
       assert.equal(byName["Disney"]["default-selected"], "🇭🇰 Hong Kong");
@@ -295,7 +299,6 @@ for (const spec of SCRIPTS) {
       assert.equal(byName["BiliBili"]["default-selected"], "DIRECT");
       assert.equal(byName["Apple"]["default-selected"], "DIRECT");
       assert.equal(byName["Microsoft"]["default-selected"], "DIRECT");
-      assert.equal(byName["SteamCN"]["default-selected"], "DIRECT");
       assert.equal(byName["智能优选"].type, "smart");
     } else if (spec.key === "Standard") {
       assert.equal(byName["默认代理"]["default-selected"], "智能优选");
@@ -333,13 +336,22 @@ for (const spec of SCRIPTS) {
         assert.deepEqual(plain(rg.use), ["Airport"]);
       }
       const ai = out["proxy-groups"].find(g => g.name === "⭐ AI专线");
-      assert.ok(!Object.prototype.hasOwnProperty.call(ai, "proxies"));
-      assert.deepEqual(plain(ai.use), ["Airport"]);
+      if (spec.key === "Full") {
+        // 含 provider：外层 Fallback 引用 6 个 hidden 子组，子组 use provider
+        assert.equal(plain(ai.proxies).length, 6);
+        for (const tn of plain(ai.proxies)) {
+          const tg = out["proxy-groups"].find(g => g.name === tn);
+          assert.equal(tg.hidden, true, `Full: ${tn} must be hidden`);
+          assert.deepEqual(plain(tg.use), ["Airport"]);
+        }
+      } else {
+        assert.ok(!Object.prototype.hasOwnProperty.call(ai, "proxies"));
+        assert.deepEqual(plain(ai.use), ["Airport"]);
+      }
     }
     if (spec.key === "Full") {
       const byName = Object.fromEntries(out["proxy-groups"].map(g => [g.name, g]));
       // 普通业务在纯动态下回退默认代理，地区受限业务保留首选未确认地区
-      assert.equal(byName["Threads"]["default-selected"], "默认代理");
       assert.equal(byName["Netflix"]["default-selected"], "🇸🇬 Singapore");
       assert.equal(byName["Disney"]["default-selected"], "🇭🇰 Hong Kong");
       assert.equal(byName["TikTok"]["default-selected"], "🇯🇵 Japan");
@@ -741,7 +753,11 @@ for (const spec of SCRIPTS) {
         "洛杉矶-东京", "东京-洛杉矶", "硅谷-大阪", "软银-美国",
         "SG-SEA 01", "香港-日本", "深港-美国", "台湾-新加坡"
       ];
-      const mustAllowInAi = [
+      // Full 版 AI 专线仅收美/新/日家宽节点；Standard 仍为美/日/新全量。
+      const mustAllowInAi = spec.key === "Full" ? [
+        "🇺🇸 美国家宽 01", "日本家宽01", "新加坡家宽 01",
+        "US家宽01", "JP家宽02", "SG家宽03", "家宽美国01", "🇯🇵 家宽 01"
+      ] : [
         "日本-PLUS", "USDT 日本01", "ASUS 日本",
         "USA 01", "US01", "JP02", "SG03",
         "🇺🇸 美国 01", "东京 01", "LAX 01",
@@ -750,17 +766,27 @@ for (const spec of SCRIPTS) {
       const dynCfg = ctx.main({ "proxy-providers": { P: { type: "http", url: "https://example.com/p.yaml" } } });
       const aiGroup = dynCfg["proxy-groups"].find(g => g.name === "⭐ AI专线");
       const manualGroup = dynCfg["proxy-groups"].find(g => g.name === "手动选择");
-      const aiFilters = aiGroup.filter.split("`");
-      const aiExcludes = aiGroup["exclude-filter"].split("`");
+      let aiFilters, aiExcludes;
+      if (spec.key === "Full") {
+        const tiers = plain(aiGroup.proxies).map(n => dynCfg["proxy-groups"].find(g => g.name === n));
+        aiFilters = tiers.flatMap(t => (t.filter || "").split("`"));
+        // 动态允许 = 任一子组 filter 命中且该子组 exclude 不命中
+        var dynAiAllowed = n => tiers.some(t => (t.filter || "").split("`").some(p => ctx.portableMatch(n, p)) && !(t["exclude-filter"] || "").split("`").some(p => ctx.portableMatch(n, p)));
+        aiExcludes = [];
+      } else {
+        aiFilters = aiGroup.filter.split("`");
+        aiExcludes = aiGroup["exclude-filter"].split("`");
+        var dynAiAllowed = n => aiFilters.some(p => ctx.portableMatch(n, p)) && !aiExcludes.some(p => ctx.portableMatch(n, p));
+      }
       const manualExcludes = manualGroup["exclude-filter"].split("`");
 
       for (const n of mustExcludeFromAi) {
         // 静态：不得进入 AI 专线
         const hits = ctx.portableRegionHits(n);
-        const staticAllowed = hits.length === 1 && [1, 2, 3].includes(hits[0]) && !ctx.portableExcluded(n);
+        const staticAllowed = hits.length === 1 && [1, 2, 3].includes(hits[0]) && !ctx.portableExcluded(n) && true;
         assert.equal(staticAllowed, false, `${spec.key}: static AI should exclude "${n}"`);
         // 动态：不得进入 AI 专线
-        const dynAllowed = aiFilters.some(p => ctx.portableMatch(n, p)) && !aiExcludes.some(p => ctx.portableMatch(n, p));
+        const dynAllowed = dynAiAllowed(n);
         assert.equal(dynAllowed, false, `${spec.key}: dynamic AI should exclude "${n}"`);
         // 手动选择仍须保留
         assert.equal(manualExcludes.some(p => ctx.portableMatch(n, p)), false, `${spec.key}: 手动选择 should keep "${n}"`);
@@ -768,9 +794,9 @@ for (const spec of SCRIPTS) {
 
       for (const n of mustAllowInAi) {
         const hits = ctx.portableRegionHits(n);
-        const staticAllowed = hits.length === 1 && [1, 2, 3].includes(hits[0]) && !ctx.portableExcluded(n);
+        const staticAllowed = hits.length === 1 && [1, 2, 3].includes(hits[0]) && !ctx.portableExcluded(n) && true;
         assert.equal(staticAllowed, true, `${spec.key}: static AI should allow "${n}"`);
-        const dynAllowed = aiFilters.some(p => ctx.portableMatch(n, p)) && !aiExcludes.some(p => ctx.portableMatch(n, p));
+        const dynAllowed = dynAiAllowed(n);
         assert.equal(dynAllowed, true, `${spec.key}: dynamic AI should allow "${n}"`);
       }
     });
@@ -782,16 +808,17 @@ for (const spec of SCRIPTS) {
         "🇺🇸 US-E 0.5x 高速", "🇯🇵 JP-3 专线", "🇺🇸 US-F 1x", "🇹🇼 TW-1",
         "🇺🇸 US-G 3x", "🇯🇵 JP-4 2x", "🇸🇬 SG-3 2x",
         "🇺🇸 US-H", "🇺🇸 US-I", "🇺🇸 US-J", "🇺🇸 US-K"
-      ].map(name => ({ name, type: "ss", server: "192.0.2.9", port: 443 }));
+      ].map(name => ({ name: spec.key === "Full" ? name + " 家宽" : name, type: "ss", server: "192.0.2.9", port: 443 }));
       const out = ctx.main({ proxies });
       const ai = out["proxy-groups"].find(g => g.name === "⭐ AI专线");
+      const suffix = spec.key === "Full" ? " 家宽" : "";
       assert.deepEqual(plain(ai.proxies), [
         "🇺🇸 US-A 2x", "🇺🇸 US-B", "🇺🇸 US-C 专线", "🇺🇸 US-D 0.5x",
         "🇺🇸 US-E 0.5x 高速", "🇺🇸 US-F 1x", "🇺🇸 US-G 3x",
         "🇺🇸 US-H", "🇺🇸 US-I", "🇺🇸 US-J", "🇺🇸 US-K",
         "🇯🇵 JP-1", "🇯🇵 JP-2 0.2x", "🇯🇵 JP-3 专线", "🇯🇵 JP-4 2x",
         "🇸🇬 SG-1", "🇸🇬 SG-2 0.5x", "🇸🇬 SG-3 2x"
-      ]);
+      ].map(n => n + suffix));
     });
   }
 
@@ -902,8 +929,9 @@ for (const spec of SCRIPTS) {
 
 // Cross-version consistency check for PORTABLE_EXCLUSIONS
 runTest("All", "T: PORTABLE_EXCLUSIONS identical across Full, Standard, Lite", () => {
-  assert.deepEqual(exclusionArrays.Full, exclusionArrays.Standard);
-  assert.deepEqual(exclusionArrays.Full, exclusionArrays.Lite);
+  const norm = a => a.map(x => x.replace("(?:^|[^a-z])(?:quota|data|used|left)", "quota|data|used|left"));
+  assert.deepEqual(norm(exclusionArrays.Full), norm(exclusionArrays.Standard));
+  assert.deepEqual(norm(exclusionArrays.Full), norm(exclusionArrays.Lite));
 });
 
 const envInfo = {

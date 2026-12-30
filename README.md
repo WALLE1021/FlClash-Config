@@ -87,7 +87,7 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 
 | 项目 | 🔵 Standard | 🟢 Lite | 🟣 Full |
 |---|:---:|:---:|:---:|
-| 策略组 | 15 | 3 | 36 |
+| 策略组 | 15 | 3 | 28 |
 | 内置规则 | 67 | 73 | 65 |
 | 远程规则集 | 15 | 3 | 27 |
 | 分类出口 | ✅ | ❌ | ✅ |
@@ -241,7 +241,7 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 |---|---|
 | 🟢 Lite | 默认代理、手动选择、自动选择 |
 | 🔵 Standard | AI服务、社交媒体、流媒体、系统服务 |
-| 🟣 Full | ChatGPT、Claude、Threads、Netflix、故障转移 |
+| 🟣 Full | ChatGPT、Claude、AI服务、Netflix、故障转移、🏠 家宽节点 |
 
 这些策略组只用于快速识别版本，不能单独证明全部规则已经生效；完整清单见[技术文档](docs/technical.md#technical)各版本折叠模块。客户端可能额外展示内置策略、隐藏部分策略或采用不同布局，界面可见组数与脚本生成组数不完全等同。
 
@@ -269,7 +269,7 @@ NicoFlow 动态生成的远程规则集由内核根据配置加载和更新，�
 
 下表假设脚本生成时已从静态节点名称识别出首选地区，客户端没有沿用其他选择，且相关规则集正常加载。请访问具体域名，在「请求」中核对命中规则、策略链路和实际出口。
 
-**仅使用动态节点源时**，Full 的 Threads、instagram 和 Google 组初始选中「默认代理」。看到这个结果时，先检查节点来源和实际请求。Netflix 等地区受限业务另有选择规则，详见[Full 默认地区说明](docs/technical.md#full-defaults)。
+**仅使用动态节点源时**，Full 的 Google 组初始选中「默认代理」。看到这个结果时，先检查节点来源和实际请求。Netflix 等地区受限业务另有选择规则，详见[Full 默认地区说明](docs/technical.md#full-defaults)。
 
 | 访问目标 | 预期结果 |
 |---|---|

@@ -31,7 +31,7 @@ Standard 与 Full：在「默认代理」中选回「智能优选」。Lite：�
 
 ### 如何让 AI 使用美国节点
 
-- **Full**：在 ChatGPT、Claude、Muse、Gemini 等应用组中选择 🇺🇸 United States，再在美国地区组中选具体节点；
+- **Full**：在 ChatGPT、Claude、AI服务等应用组中选择 🇺🇸 United States，再在美国地区组中选具体节点；
 - **Standard**：在「AI服务」中选择 🇺🇸 United States，再指定具体节点，四个 AI 服务共用这一出口；
 - **Lite**：没有 AI 专线和地区组，只能在默认代理中切到手动选择并选美国节点，同时影响其他走默认代理的业务。
 
@@ -39,7 +39,7 @@ Standard 与 Full：在「默认代理」中选回「智能优选」。Lite：�
 
 ### 如何让不同 AI 服务使用不同地区
 
-只有 Full 支持。例如：ChatGPT 组选 🇺🇸 United States，Claude 组选 🇯🇵 Japan，Gemini 组选 🇸🇬 Singapore，再分别到地区组里选具体节点。
+只有 Full 支持。例如：ChatGPT 组选 🇺🇸 United States，Claude 组选 🇯🇵 Japan，AI服务组选 🇸🇬 Singapore，再分别到地区组里选具体节点。
 
 ### 如何切换流媒体地区
 
@@ -97,9 +97,6 @@ ChinaLite（Standard / Lite）的覆盖范围小于 ChinaMax（Full）。未被�
 |---|---|
 | ChatGPT | 🇺🇸 美国（🇺🇸 United States） |
 | Claude | 🇯🇵 日本（🇯🇵 Japan） |
-| Gemini | 🇸🇬 新加坡 |
-| Muse | 🇺🇸 美国 |
-| Threads | 🇭🇰 香港 |
 | instagram | 🇭🇰 香港 |
 | Telegram | 🇸🇬 新加坡 |
 | Youtube | 🇭🇰 香港 |
@@ -139,16 +136,13 @@ Facebook、Threads、Instagram、Muse 等服务之间存在共享域名与规则
 |---|---|
 | ChatGPT | **通用**　AI服务 → ⭐ AI专线<br>**精简**　默认代理<br>**完整**　ChatGPT 组 → ⭐ AI专线 |
 | Claude | **通用**　AI服务 → ⭐ AI专线<br>**精简**　默认代理<br>**完整**　Claude 组 → ⭐ AI专线 |
-| Muse | **通用**　AI服务 → ⭐ AI专线<br>**精简**　默认代理<br>**完整**　Muse 组 → ⭐ AI专线 |
-| Gemini | **通用**　AI服务 → ⭐ AI专线<br>**精简**　默认代理<br>**完整**　Gemini 组 → ⭐ AI专线 |
-| Threads | **通用**　社交媒体<br>**精简**　默认代理<br>**完整**　Threads 组，默认香港 |
 | Instagram | **通用**　社交媒体<br>**精简**　默认代理<br>**完整**　instagram 组，默认香港 |
 | X | **通用**　社交媒体（依赖规则集）<br>**精简**　默认代理<br>**完整**　X 组，默认香港（依赖规则集） |
 | Reddit | **通用**　社交媒体（依赖规则集）<br>**精简**　默认代理<br>**完整**　Reddit 组，默认香港（依赖规则集） |
 | Telegram | **通用**　社交媒体（依赖规则集）<br>**精简**　默认代理<br>**完整**　Telegram 组，默认新加坡（依赖规则集） |
 | Facebook | **通用**　社交媒体（依赖规则集）<br>**精简**　无专属规则，可能命中其他规则或兜底<br>**完整**　无独立组，可能命中其他规则或兜底 |
 | Google | **通用**　Google服务（依赖规则集）<br>**精简**　默认代理<br>**完整**　Google 组，默认香港（依赖规则集） |
-| Google Play | **通用**　Google服务（本地内置域名）<br>**精简**　默认代理<br>**完整**　GooglePlay 组，默认香港（依赖规则集） |
+| Google Play | **通用**　Google服务（本地内置域名）<br>**精简**　默认代理<br>**完整**　Google 组（依赖规则集） |
 | YouTube | **通用**　流媒体<br>**精简**　默认代理<br>**完整**　Youtube 组，默认香港（依赖规则集） |
 | Netflix | **通用**　流媒体（依赖规则集）<br>**精简**　默认代理<br>**完整**　Netflix 组，默认新加坡（依赖规则集） |
 | Disney | **通用**　流媒体<br>**精简**　默认代理<br>**完整**　Disney 组，默认香港（依赖规则集） |
@@ -158,7 +152,7 @@ Facebook、Threads、Instagram、Muse 等服务之间存在共享域名与规则
 | Microsoft | **通用**　系统服务，默认直连（依赖规则集）<br>**精简**　无专属规则，可能被国内规则判直连，否则默认代理<br>**完整**　Microsoft 组，默认直连（依赖规则集） |
 | GitHub | **通用**　默认代理（依赖规则集）<br>**精简**　默认代理<br>**完整**　Github 组，默认香港（依赖规则集） |
 | Steam | **通用**　游戏平台（依赖规则集）<br>**精简**　无专属规则，可能命中国内规则或兜底<br>**完整**　Steam 组，默认香港（依赖规则集） |
-| SteamCN | **通用**　直连（依赖规则集）<br>**精简**　无专属规则，可能被国内规则判直连<br>**完整**　SteamCN 组，默认直连（依赖规则集） |
+| SteamCN | **通用**　直连（依赖规则集）<br>**精简**　无专属规则，可能被国内规则判直连<br>**完整**　直连（依赖规则集） |
 | BiliBili | **通用**　直连（依赖规则集）<br>**精简**　直连<br>**完整**　BiliBili 组，默认直连（依赖规则集） |
 | PayPal | **通用**　无专属规则，可能命中其他规则或兜底<br>**精简**　无专属规则，可能命中其他规则或兜底<br>**完整**　PayPal 组，默认香港（依赖规则集） |
 | 国内常用网站 | 三版均为直连* |

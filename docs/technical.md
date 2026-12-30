@@ -7,7 +7,7 @@
 <a id="full-defaults"></a>
 
 <details>
-<summary><strong>🟣 Full 完整版策略组及默认出口（36 组）</strong></summary>
+<summary><strong>🟣 Full 完整版策略组及默认出口（28 组）</strong></summary>
 
 默认选中按地区存在性在生成时决定。地区状态分三态：静态节点已确认存在、已确认缺失、动态 Provider 尚未确认。
 
@@ -23,40 +23,28 @@ Netflix、Disney、TikTok、PayPal 为地区受限业务。无已确认地区时
 
 | 策略组 | 地区优先顺序 |
 |---|---|
-| Threads | 香港 → 新加坡 → 美国 |
-| instagram | 香港 → 新加坡 → 美国 |
-| X | 香港 → 新加坡 → 日本 → 美国 |
-| Reddit | 香港 → 新加坡 → 美国 |
 | Telegram | 新加坡 → 香港 |
 | Youtube | 香港 → 新加坡 → 日本 → 台湾 → 美国 |
 | Netflix | 新加坡 → 香港 → 日本 → 台湾 → 美国 |
 | Disney | 香港 → 新加坡 → 日本 → 台湾 → 美国 |
 | TikTok | 日本 → 新加坡 → 台湾 → 美国 |
-| Github | 香港 → 新加坡 → 日本 |
-| GooglePlay | 香港 → 日本 → 台湾 → 美国 |
 | Google | 香港 → 新加坡 → 日本 → 美国 |
 | Steam | 香港 → 日本 → 美国 |
 | PayPal | 香港 → 美国 |
 | GlobalMedia | 香港 → 新加坡 → 日本 → 美国 |
 
-Spotify 固定默认「默认代理」；BiliBili、Apple、Microsoft、SteamCN 固定默认 DIRECT；五个 AI 组固定默认 ⭐ AI专线。Telegram、Netflix、TikTok 的界面选项排列顺序与优先顺序不同，默认选中由生成结果决定。
+Spotify 固定默认「默认代理」；BiliBili、Apple、Microsoft 固定默认 DIRECT；ChatGPT、Claude、AI服务三个 AI 组固定默认 ⭐ AI专线。Muse、Gemini 规则改指向 AI服务；Threads、instagram、X、Reddit、Github 规则改指向默认代理；GooglePlay 规则改指向 Google；SteamCN 规则集改指向 DIRECT。Telegram、Netflix、TikTok 的界面选项排列顺序与优先顺序不同，默认选中由生成结果决定。
 
 | 策略组 | 类型 | 默认选中 | 选项 |
 |---|---|---|---|
-| 默认代理 | select | 智能优选 | 手动选择、延迟优选、故障转移、智能优选、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States、DIRECT |
+| 默认代理 | select | 智能优选 | 手动选择、延迟优选、故障转移、智能优选、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States、⭐ AI专线、🏠 家宽节点、DIRECT |
 | 手动选择 | select | 首个有效节点 | 全部有效节点 |
 | 延迟优选 | url-test | 自动 | 全部有效节点 |
 | 故障转移 | fallback | 自动 | 全部有效节点 |
 | 智能优选 | smart | 自动 | 全部有效节点 |
 | ChatGPT | select | ⭐ AI专线 | ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan |
 | Claude | select | ⭐ AI专线 | ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan |
-| Muse | select | ⭐ AI专线 | ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan |
-| Gemini | select | ⭐ AI专线 | ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan |
 | AI服务 | select | ⭐ AI专线 | ⭐ AI专线、🇺🇸 United States、🇸🇬 Singapore、🇯🇵 Japan |
-| Threads | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇺🇸 United States |
-| instagram | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇺🇸 United States |
-| X | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇺🇸 United States |
-| Reddit | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇺🇸 United States |
 | Telegram | select | 🇸🇬 Singapore | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、手动选择 |
 | Youtube | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States |
 | Netflix | select | 🇸🇬 Singapore | 🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States、手动选择 |
@@ -64,12 +52,9 @@ Spotify 固定默认「默认代理」；BiliBili、Apple、Microsoft、SteamCN 
 | TikTok | select | 🇯🇵 Japan | 🇸🇬 Singapore、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States、手动选择 |
 | Spotify | select | 默认代理 | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇺🇸 United States |
 | BiliBili | select | DIRECT | DIRECT、🇭🇰 Hong Kong、🇨🇳 Taiwan |
-| Github | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan |
-| GooglePlay | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇯🇵 Japan、🇨🇳 Taiwan、🇺🇸 United States |
 | Google | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇺🇸 United States |
 | Apple | select | DIRECT | DIRECT、默认代理、🇭🇰 Hong Kong、🇺🇸 United States |
 | Microsoft | select | DIRECT | DIRECT、默认代理、🇭🇰 Hong Kong、🇺🇸 United States |
-| SteamCN | select | DIRECT | DIRECT、默认代理 |
 | Steam | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇯🇵 Japan、🇺🇸 United States、DIRECT |
 | PayPal | select | 🇭🇰 Hong Kong | 🇭🇰 Hong Kong、🇺🇸 United States、DIRECT、手动选择 |
 | GlobalMedia | select | 🇭🇰 Hong Kong | 默认代理、🇭🇰 Hong Kong、🇸🇬 Singapore、🇯🇵 Japan、🇺🇸 United States |
@@ -78,7 +63,8 @@ Spotify 固定默认「默认代理」；BiliBili、Apple、Microsoft、SteamCN 
 | 🇯🇵 Japan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇨🇳 Taiwan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇺🇸 United States | select | 首个该地区节点 | 该地区全部节点 |
-| ⭐ AI专线 | fallback | 自动 | 全部美/日/新节点（按地区顺序） |
+| ⭐ AI专线 | fallback | 自动 | 全部美/日/新家宽节点（美→日→新顺序，筛选正则见下） |
+| 🏠 家宽节点 | select | 首个家宽节点 | 名称含「家宽」的全部节点（filter `.*家宽.*`） |
 
 </details>
 
@@ -226,8 +212,8 @@ https://chatgpt.com/cdn-cgi/trace
 | 项目 | 普通故障转移 | ⭐ AI专线 |
 |---|---|---|
 | 适用版本 | Full | Standard / Full |
-| 节点范围 | 全部符合条件的有效节点 | 美国、日本、新加坡节点 |
-| 静态节点数量 | 无静态数量上限 | 无上限，全部美/日/新节点按地区顺序加入 |
+| 节点范围 | 全部符合条件的有效节点 | Full：美/日/新家宽节点；Standard：美国、日本、新加坡节点 |
+| 静态节点数量 | 无静态数量上限 | 无上限，全部符合条件节点按美→日→新顺序加入；Full 筛选式 `(?i)(?:美国|美國|新加坡|日本|🇺🇸|🇸🇬|🇯🇵|USA?|SG|JP).*家[宽寬]|家[宽寬].*(?:美国|美國|新加坡|日本|🇺🇸|🇸🇬|🇯🇵|USA?|SG|JP)`（环视原式的无环视等价改写） |
 | 动态节点 | 通过 `use` 引入，`exclude-filter` 排除不符合条件的节点，无独立 `filter` 字段 | 通过 `use` 引入，`filter` 与 `exclude-filter` 做地区筛选；不保证严格地区顺序 |
 | 健康检查地址 | 通用地址，期望状态 204 | AI 地址，期望状态 200 |
 | 健康检查间隔 | 1200 秒 | 600 秒 |
@@ -277,13 +263,13 @@ https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/opena
 https://raw.githubusercontent.com/bgpeer/rules/main/clash/anthropic.yaml
 ```
 
-**MuseAI** → Muse（缓存 `./ruleset/nico-flow-v2/museai.yaml`）
+**MuseAI** → AI服务（缓存 `./ruleset/nico-flow-v2/museai.yaml`）
 
 ```text
 https://raw.githubusercontent.com/hbs1313/surgerule/main/muse.yaml
 ```
 
-**Gemini** → Gemini（缓存 `./ruleset/nico-flow-v2/gemini.yaml`）
+**Gemini** → AI服务（缓存 `./ruleset/nico-flow-v2/gemini.yaml`）
 
 ```text
 https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/google-ai.yaml
@@ -337,7 +323,7 @@ https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Spot
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Google/Google_No_Resolve.yaml
 ```
 
-**SteamCN** → SteamCN（缓存 `./ruleset/nico-flow-v2/steamcn.yaml`）
+**SteamCN** → DIRECT（缓存 `./ruleset/nico-flow-v2/steamcn.yaml`）
 
 ```text
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/steam@cn.yaml
@@ -379,25 +365,25 @@ https://raw.githubusercontent.com/LM-Firefly/Rules/master/Clash-RuleSet-Classica
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml
 ```
 
-**threads** → Threads（缓存 `./ruleset/nico-flow-v2/threads.yaml`）
+**threads** → 默认代理（缓存 `./ruleset/nico-flow-v2/threads.yaml`）
 
 ```text
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Threads/Threads.yaml
 ```
 
-**instagram** → instagram（缓存 `./ruleset/nico-flow-v2/instagram.yaml`）
+**instagram** → 默认代理 （缓存 `./ruleset/nico-flow-v2/instagram.yaml`）
 
 ```text
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Instagram/Instagram.yaml
 ```
 
-**twitter** → X（缓存 `./ruleset/nico-flow-v2/twitter.yaml`）
+**twitter** → 默认代理 （缓存 `./ruleset/nico-flow-v2/twitter.yaml`）
 
 ```text
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Twitter/Twitter.yaml
 ```
 
-**reddit** → Reddit（缓存 `./ruleset/nico-flow-v2/reddit.yaml`）
+**reddit** → 默认代理 （缓存 `./ruleset/nico-flow-v2/reddit.yaml`）
 
 ```text
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Reddit/Reddit.yaml
@@ -409,13 +395,13 @@ https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Redd
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/YouTube/YouTube.yaml
 ```
 
-**github** → Github（缓存 `./ruleset/nico-flow-v2/github.yaml`）
+**github** → 默认代理 （缓存 `./ruleset/nico-flow-v2/github.yaml`）
 
 ```text
 https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/GitHub/GitHub.yaml
 ```
 
-**google-play** → GooglePlay（缓存 `./ruleset/nico-flow-v2/google-play.yaml`）
+**google-play** → Google（缓存 `./ruleset/nico-flow-v2/google-play.yaml`）
 
 ```text
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-play.yaml
@@ -591,12 +577,12 @@ Fake-IP 过滤包含局域网、时间同步、STUN、推送等 20 项，完整�
 <details>
 <summary><strong>🎨 图标资源与映射（说明）</strong></summary>
 
-图标为远程资源，加载失败只影响显示。Full 36 组共 34 个唯一 URL（AI服务与 ⭐ AI专线共用，SteamCN 与 Steam 共用）；Standard 15 组共 14 个唯一 URL；Lite 3 组共 3 个。
+图标为远程资源，加载失败只影响显示。Full 28 组共 27 个唯一 URL（AI服务与 ⭐ AI专线共用）；Standard 15 组共 14 个唯一 URL；Lite 3 组共 3 个。
 
 </details>
 
 <details>
-<summary><strong>🟣 Full 图标映射（36 组）</strong></summary>
+<summary><strong>🟣 Full 图标映射（28 组）</strong></summary>
 
 **默认代理**
 
@@ -640,46 +626,10 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Ch
 https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg
 ```
 
-**Muse**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg
-```
-
-**Gemini**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg
-```
-
 **AI服务**
 
 ```text
 https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg
-```
-
-**Threads**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg
-```
-
-**instagram**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg
-```
-
-**X**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg
-```
-
-**Reddit**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg
 ```
 
 **Telegram**
@@ -724,18 +674,6 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Sp
 https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg
 ```
 
-**Github**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg
-```
-
-**GooglePlay**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg
-```
-
 **Google**
 
 ```text
@@ -752,12 +690,6 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Ap
 
 ```text
 https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg
-```
-
-**SteamCN**
-
-```text
-https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg
 ```
 
 **Steam**
@@ -812,6 +744,12 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Squa
 
 ```text
 https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg
+```
+
+**🏠 家宽节点**
+
+```text
+https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Home.svg
 ```
 
 </details>
