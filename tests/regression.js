@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -73,6 +74,24 @@ function loadSandbox(file) {
 
 function plain(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+// Test the actual downloadable file. Only the pure generator precedes the DOM adapter.
+function loadMultiGenerator() {
+  const file = "NicoFlow-Multi-v2.0.5.html";
+  const html = fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g));
+  assert.equal(scripts.length, 1);
+  const script = scripts[0][1];
+  const hash = createHash("sha256").update(script).digest("base64");
+  assert.ok(html.includes("script-src 'sha256-" + hash + "'"), "generator CSP hash mismatch");
+  assert.ok(html.includes("connect-src 'none'"), "offline generator must block network requests");
+  const coreEnd = script.indexOf("\nconst $=id=>document.");
+  assert.ok(coreEnd > 0, "missing generator / UI boundary");
+  return vm.runInNewContext(
+    script.slice(0, coreEnd) + "\n({buildProfile,makeFile,checkAddress})",
+    { URL }, { filename: file, timeout: 2000 }
+  );
 }
 
 function makeStandardNodes() {
@@ -235,9 +254,58 @@ function runTest(version, name, fn) {
 // Track shared cross-version exclusion consistency
 const exclusionArrays = {};
 
+runTest("All", "Multi: public template uses three placeholders and matches the offline export", () => {
+  const generator = loadMultiGenerator();
+  const sample = ["https://a.invalid/clash", "https://b.invalid/clash", "https://c.invalid/clash"];
+  const file = path.join(ROOT, "NicoFlow-Full-3Sub-v2.0.5.yaml");
+  const yaml = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  // Never print a diff of a potentially personalized YAML in the test logs.
+  assert.ok(yaml === generator.makeFile("Full", sample, 6, true), "public YAML template changed");
+  for (const invalid of [...sample, "", "file:///local", "not a URL"]) {
+    assert.ok(generator.checkAddress(invalid).issue, "invalid subscription accepted");
+  }
+  const url = "https://sub.example.org/a?x=a+b%26c&y=1";
+  assert.equal(generator.checkAddress(" " + url + " ").url, url);
+  assert.equal(generator.checkAddress(url + "#label").key, generator.checkAddress(url).key);
+  assert.throws(() => generator.buildProfile("Full", [], 6));
+  assert.throws(() => generator.buildProfile("Full", Array(27).fill(url), 6));
+});
+
 for (const spec of SCRIPTS) {
   const { ctx, fullPath } = loadSandbox(spec.file);
   exclusionArrays[spec.key] = Array.from(ctx.PORTABLE_EXCLUSIONS);
+
+  runTest(spec.key, "Multi: independent subscriptions, prefixes and parity with main(config)", () => {
+    const generator = loadMultiGenerator();
+    for (const count of [1, 3, 4, 26]) {
+      const hours = count === 3 ? 6 : 12;
+      const urls = Array.from({ length: count }, (_, i) => "https://sub.example.org/" + i + "?x=a+b%26c&y=1");
+      const profile = plain(generator.buildProfile(spec.key, urls, hours));
+      const sources = profile["proxy-providers"];
+      const names = Object.keys(sources);
+      assert.equal(names.length, count);
+      for (const [i, name] of names.entries()) {
+        const source = sources[name];
+        const letter = String.fromCharCode(65 + i);
+        assert.equal(name, "Nico-" + letter);
+        assert.equal(source.type, "http");
+        assert.equal(source.url, urls[i]);
+        assert.equal(source.interval, hours * 3600);
+        assert.equal(source.proxy, "DIRECT");
+        assert.equal(source.override["additional-prefix"], "[" + letter + "] ");
+      }
+      const groups = profile["proxy-groups"].filter(g => g.use);
+      assert.equal(groups.length, { Full: 10, Standard: 8, Lite: 2 }[spec.key]);
+      for (const group of groups) {
+        assert.deepEqual(group.use, names);
+        assert.equal(group["empty-fallback"], "REJECT");
+      }
+      assertIntegrity(profile, spec);
+      const expected = ctx.main({ "proxy-providers": plain(sources) });
+      assert.deepEqual(profile, plain(expected));
+      assert.deepEqual(plain(ctx.main(plain(profile))), profile);
+    }
+  });
 
   // A. Syntax check
   runTest(spec.key, "A: node --check syntax", () => {
