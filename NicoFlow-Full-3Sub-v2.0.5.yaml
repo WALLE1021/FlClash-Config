@@ -1,0 +1,610 @@
+# NicoFlow Full v2.0.5  |  FlClash 0.9.7  |  3 个订阅
+# WALLE1021/FlClash-Config @ 688f63b   ·   Nico-Flow-Full.js
+# 启用前替换下方 A、B、C 三处 .invalid 地址，保留外层双引号。
+# 文件含私人订阅地址，请勿公开。每 6 小时更新节点，分流策略为本地快照。
+# 通过「配置 → ＋ → 文件」导入，使用规则模式。无需再绑定 JS。
+
+proxy-providers:
+  Nico-A:
+    url: "https://a.invalid/clash"
+    type: "http"
+    interval: 21600
+    proxy: "DIRECT"
+    override: {additional-prefix: "[A] "}
+    exclude-filter: "(?i)^\\s*(?:\\d+(?:\\.\\d+)?\\s*(?:GB|TB)|(?:https?://|t\\.me/)\\S*)\\s*$"
+    health-check: {enable: true, lazy: true, interval: 900, timeout: 5000, url: "https://www.gstatic.com/generate_204", expected-status: "204"}
+  Nico-B:
+    url: "https://b.invalid/clash"
+    type: "http"
+    interval: 21600
+    proxy: "DIRECT"
+    override: {additional-prefix: "[B] "}
+    exclude-filter: "(?i)^\\s*(?:\\d+(?:\\.\\d+)?\\s*(?:GB|TB)|(?:https?://|t\\.me/)\\S*)\\s*$"
+    health-check: {enable: true, lazy: true, interval: 900, timeout: 5000, url: "https://www.gstatic.com/generate_204", expected-status: "204"}
+  Nico-C:
+    url: "https://c.invalid/clash"
+    type: "http"
+    interval: 21600
+    proxy: "DIRECT"
+    override: {additional-prefix: "[C] "}
+    exclude-filter: "(?i)^\\s*(?:\\d+(?:\\.\\d+)?\\s*(?:GB|TB)|(?:https?://|t\\.me/)\\S*)\\s*$"
+    health-check: {enable: true, lazy: true, interval: 900, timeout: 5000, url: "https://www.gstatic.com/generate_204", expected-status: "204"}
+
+# 以下为 NicoFlow 脚本生成的分流配置。
+
+mode: "rule"
+
+dns:
+  enable: true
+  listen: "127.0.0.1:1053"
+  ipv6: false
+  prefer-h3: false
+  respect-rules: true
+  use-system-hosts: false
+  cache-algorithm: "arc"
+  enhanced-mode: "fake-ip"
+  fake-ip-range: "198.18.0.1/16"
+  fake-ip-filter:
+    - "+.lan"
+    - "+.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "localhost.ptlogin2.qq.com"
+    - "localhost.sec.qq.com"
+    - "+.in-addr.arpa"
+    - "+.ip6.arpa"
+    - "time.*.com"
+    - "time.*.gov"
+    - "pool.ntp.org"
+    - "localhost.work.weixin.qq.com"
+    - "captive.apple.com"
+    - "connect.rom.miui.com"
+    - "+.pool.ntp.org"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.stun.*.*.*.*"
+    - "stun.l.google.com"
+    - "*.mcdn.bilivideo.cn"
+  default-nameserver:
+    - "223.5.5.5"
+    - "119.29.29.29"
+  nameserver:
+    - "https://1.1.1.1/dns-query"
+    - "https://dns.google/dns-query"
+  proxy-server-nameserver:
+    - "https://223.5.5.5/dns-query"
+    - "https://doh.pub/dns-query"
+  direct-nameserver:
+    - "https://223.5.5.5/dns-query"
+    - "https://doh.pub/dns-query"
+  nameserver-policy:
+    "rule-set:Lan,ChinaMax":
+      - "https://223.5.5.5/dns-query"
+      - "https://doh.pub/dns-query"
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, "8080-8880"]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+
+find-process-mode: "strict"
+
+proxy-groups:
+  - name: "默认代理"
+    type: "select"
+    proxies: ["手动选择", "延迟优选", "故障转移", "智能优选", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States", "DIRECT"]
+    default-selected: "智能优选"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Direct.png"
+  - name: "手动选择"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"
+  - name: "延迟优选"
+    type: "url-test"
+    interval: 900
+    timeout: 5000
+    lazy: true
+    max-failed-times: 2
+    url: "https://www.gstatic.com/generate_204"
+    expected-status: "204"
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    tolerance: 50
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Auto.svg"
+  - name: "故障转移"
+    type: "fallback"
+    interval: 1200
+    timeout: 5000
+    lazy: true
+    max-failed-times: 2
+    url: "https://www.gstatic.com/generate_204"
+    expected-status: "204"
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Loop.svg"
+  - name: "智能优选"
+    type: "smart"
+    interval: 900
+    timeout: 5000
+    lazy: true
+    max-failed-times: 2
+    url: "https://www.gstatic.com/generate_204"
+    expected-status: "204"
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ULB.png"
+  - name: "ChatGPT"
+    type: "select"
+    proxies: ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "⭐ AI专线"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/ChatGPT%281%29.svg"
+  - name: "Claude"
+    type: "select"
+    proxies: ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "⭐ AI专线"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Claude.svg"
+  - name: "Muse"
+    type: "select"
+    proxies: ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "⭐ AI专线"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Muse.svg"
+  - name: "Gemini"
+    type: "select"
+    proxies: ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "⭐ AI专线"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Gemini.svg"
+  - name: "AI服务"
+    type: "select"
+    proxies: ["⭐ AI专线", "🇺🇸 United States", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "⭐ AI专线"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg"
+  - name: "Threads"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Threads.svg"
+  - name: "instagram"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Instagram.svg"
+  - name: "X"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/X.svg"
+  - name: "Reddit"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Reddit.svg"
+  - name: "Telegram"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "手动选择"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Telegram.svg"
+  - name: "Youtube"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/YouTube.svg"
+  - name: "Netflix"
+    type: "select"
+    proxies: ["🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States", "手动选择"]
+    default-selected: "🇸🇬 Singapore"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Netflix.svg"
+  - name: "Disney"
+    type: "select"
+    proxies: ["🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States", "手动选择"]
+    default-selected: "🇭🇰 Hong Kong"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Disney%2B.svg"
+  - name: "TikTok"
+    type: "select"
+    proxies: ["🇸🇬 Singapore", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States", "手动选择"]
+    default-selected: "🇯🇵 Japan"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png"
+  - name: "Spotify"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Spotify.svg"
+  - name: "BiliBili"
+    type: "select"
+    proxies: ["DIRECT", "🇭🇰 Hong Kong", "🇨🇳 Taiwan"]
+    default-selected: "DIRECT"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Bilibili.svg"
+  - name: "Github"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GitHub.svg"
+  - name: "GooglePlay"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇯🇵 Japan", "🇨🇳 Taiwan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/GooglePlay.svg"
+  - name: "Google"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Google.svg"
+  - name: "Apple"
+    type: "select"
+    proxies: ["DIRECT", "默认代理", "🇭🇰 Hong Kong", "🇺🇸 United States"]
+    default-selected: "DIRECT"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Apple.svg"
+  - name: "Microsoft"
+    type: "select"
+    proxies: ["DIRECT", "默认代理", "🇭🇰 Hong Kong", "🇺🇸 United States"]
+    default-selected: "DIRECT"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Microsoft.svg"
+  - name: "SteamCN"
+    type: "select"
+    proxies: ["DIRECT", "默认代理"]
+    default-selected: "DIRECT"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg"
+  - name: "Steam"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇯🇵 Japan", "🇺🇸 United States", "DIRECT"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Steam.svg"
+  - name: "PayPal"
+    type: "select"
+    proxies: ["🇭🇰 Hong Kong", "🇺🇸 United States", "DIRECT", "手动选择"]
+    default-selected: "🇭🇰 Hong Kong"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png"
+  - name: "GlobalMedia"
+    type: "select"
+    proxies: ["默认代理", "🇭🇰 Hong Kong", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
+    default-selected: "默认代理"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Media.svg"
+  - name: "🇭🇰 Hong Kong"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)`(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)`(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)"
+    filter: "(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Hong_Kong.svg"
+  - name: "🇸🇬 Singapore"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)`(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)`(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)"
+    filter: "(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Singapore.svg"
+  - name: "🇯🇵 Japan"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)`(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)`(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)`(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)"
+    filter: "(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_Japan.svg"
+  - name: "🇨🇳 Taiwan"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)`(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)`(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)"
+    filter: "(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_China_Taiwan.svg"
+  - name: "🇺🇸 United States"
+    type: "select"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)`(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)`(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)"
+    filter: "(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)"
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/flag/Square_United_States.svg"
+  - name: "⭐ AI专线"
+    type: "fallback"
+    interval: 600
+    timeout: 5000
+    lazy: true
+    max-failed-times: 2
+    url: "https://chatgpt.com/cdn-cgi/trace"
+    expected-status: "200"
+    empty-fallback: "REJECT"
+    exclude-filter: "(?i)剩余|剩餘|已用|流量\\s*[:：]|^\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*$|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*/\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|(?:流量|可用|余额|餘額|用量|消耗|quota|data|used|left)\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*(?:GB|TB)(?:[^a-z]|$)|\\d+(?:\\.\\d+)?\\s*(?:GB|TB)\\s*(?:可用|剩余|剩餘|已用|left|used|remaining|total)|(?:^|[^a-z])(?:traffic|remaining)(?:[^a-z]|$)`(?i)到期|过期|過期|有效期|(?:^|[^a-z])expir(?:e|ed|es|ing|y|ation)?(?:[^a-z]|$)`(?i)重置|(?:^|[^a-z])reset(?:[^a-z]|$)`(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|说明|說明|教程|失联|失聯|测试节点|測試節點|失效节点|失效節點|(?:^|[^a-z])website(?:[^a-z]|$)|(?:^|[^a-z])(?:telegram|tg)\\s*(?:群|群组|群組|频道|頻道|客服|公告|通知|bot|group|channel|support|official|link|t\\.me|https?://|@|[:：])|(?:群|群组|群組|频道|頻道|客服|公告|通知|联系|聯繫|关注|關注|加入|官网|官網|官方|防失联|防失聯)\\s*[:：]?\\s*(?:telegram|tg)(?:[^a-z]|$)|^\\s*(?:https?://|t\\.me/)\\S*\\s*$`(?i)🇭🇰|香港|hong\\s*kong|九龙|九龍|新界|沙田|荃湾|荃灣|观塘|觀塘|kowloon|(?:^|[^南小])港|(?:^|[^a-z])(?:hkg?|hkt|hkbn|hkix)(?:[^a-z]|$)`(?i)🇹🇼|台湾|台灣|臺灣|taiwan|台北|臺北|新北|彰化|高雄|台中|臺中|台南|臺南|桃园|桃園|新竹|基隆|嘉义|嘉義|花莲|花蓮|宜兰|宜蘭|屏东|屏東|taipei|kaohsiung|taichung|tainan|hinet|(?:^|[^a-z])(?:twn?|tpe|khh|rmq)(?:[^a-z]|$)`(?i)(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)).*(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$))`(?i)(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)).*(?:🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$))`(?i)(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)).*(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$))`(?i)(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)).*(?:🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$))`(?i)(?:🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)).*(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$))`(?i)(?:🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)).*(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$))`(?i)(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)[^a-z](?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij|sgp?|sin)(?:[^a-z]|$)`(?i)(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)[^a-z](?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna|sgp?|sin)(?:[^a-z]|$)`(?i)(?:^|[^a-z])(?:sgp?|sin)[^a-z](?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna|jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage)[^a-z]?(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij|sgp?|sin)(?:[^a-z]|$)`(?i)(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)[^a-z]?(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi)`(?i)(?:🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank)[^a-z]?(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna|sgp?|sin)(?:[^a-z]|$)`(?i)(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)[^a-z]?(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi)`(?i)(?:🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi)[^a-z]?(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna|jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)(?:^|[^a-z])(?:sgp?|sin)[^a-z]?(?:🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank)"
+    filter: "(?i)🇺🇸|美国|美國|美西|美东|美東|united\\s*states|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|矽谷|纽约|紐約|芝加哥|达拉斯|達拉斯|阿什本|俄勒冈|俄勒岡|迈阿密|邁阿密|华盛顿|華盛頓|凤凰城|鳳凰城|休斯顿|休斯頓|亚特兰大|亞特蘭大|丹佛|波特兰|波特蘭|拉斯维加斯|底特律|波士顿|波士頓|费城|費城|盐湖城|鹽湖城|檀香山|安克雷奇|los\\s*angeles|san\\s*jose|seattle|new\\s*york|chicago|dallas|phoenix|houston|atlanta|denver|portland|las\\s*vegas|detroit|boston|philadelphia|honolulu|anchorage|(?:^|[^a-z])(?:usa?|lax|sjc|sea|nyc|sfo|ord|dfw|iad|atl|den|bos|mia|iah|phx|las|dtw|msp|slc|pdx|hnl|anc|ewr|lga|phl|pit|bwi|dca|clt|mci|stl|bna)(?:[^a-z]|$)`(?i)🇯🇵|日本|japan|东京|東京|大阪|埼玉|名古屋|福冈|福岡|札幌|神户|神戶|京都|横滨|橫濱|仙台|tokyo|osaka|nagoya|fukuoka|sapporo|kobe|kyoto|yokohama|sendai|软银|軟銀|softbank|(?:^|[^a-z])(?:jpn?|tyo|nrt|kix|ngo|fuk|cts|iij)(?:[^a-z]|$)`(?i)🇸🇬|新加坡|狮城|獅城|singapore|樟宜|changi|(?:^|[^a-z])(?:sgp?|sin)(?:[^a-z]|$)"
+    use: ["Nico-A", "Nico-B", "Nico-C"]
+    icon: "https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/AI.svg"
+
+rule-providers:
+  Lan:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Amnesiash/ladder_rules_script/main/rules/mihomo/lan.yaml"
+    path: "./ruleset/nico-flow-v2/lan.yaml"
+    proxy: "默认代理"
+  OpenAI:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/openai.yaml"
+    path: "./ruleset/nico-flow-v2/openai.yaml"
+    proxy: "默认代理"
+  Claude:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/bgpeer/rules/main/clash/anthropic.yaml"
+    path: "./ruleset/nico-flow-v2/claude.yaml"
+    proxy: "默认代理"
+  MuseAI:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/hbs1313/surgerule/main/muse.yaml"
+    path: "./ruleset/nico-flow-v2/museai.yaml"
+    proxy: "默认代理"
+  Gemini:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/google-ai.yaml"
+    path: "./ruleset/nico-flow-v2/gemini.yaml"
+    proxy: "默认代理"
+  "AI规则":
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/heimian0722-hash/clashrule/main/AI-Domain.yaml"
+    path: "./ruleset/nico-flow-v2/ai-general.yaml"
+    proxy: "默认代理"
+  Apple:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Apple/Apple_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/apple.yaml"
+    proxy: "默认代理"
+  BiliBili:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/BiliBili/BiliBili_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/bilibili.yaml"
+    proxy: "默认代理"
+  Netflix:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Netflix/Netflix_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/netflix.yaml"
+    proxy: "默认代理"
+  Disney:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Mihomo/Disney.yaml"
+    path: "./ruleset/nico-flow-v2/disney.yaml"
+    proxy: "默认代理"
+  TikTok:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/TikTok/TikTok.yaml"
+    path: "./ruleset/nico-flow-v2/tiktok.yaml"
+    proxy: "默认代理"
+  Spotify:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Spotify/Spotify_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/spotify.yaml"
+    proxy: "默认代理"
+  Google:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Google/Google_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/google.yaml"
+    proxy: "默认代理"
+  SteamCN:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/steam@cn.yaml"
+    path: "./ruleset/nico-flow-v2/steamcn.yaml"
+    proxy: "默认代理"
+  Steam:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Steam/Steam_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/steam.yaml"
+    proxy: "默认代理"
+  Microsoft:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Microsoft/Microsoft.yaml"
+    path: "./ruleset/nico-flow-v2/microsoft.yaml"
+    proxy: "默认代理"
+  PayPal:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/PayPal/PayPal.yaml"
+    path: "./ruleset/nico-flow-v2/paypal.yaml"
+    proxy: "默认代理"
+  Telegram:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Telegram/Telegram_No_Resolve.yaml"
+    path: "./ruleset/nico-flow-v2/telegram.yaml"
+    proxy: "默认代理"
+  GlobalMedia:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/LM-Firefly/Rules/master/Clash-RuleSet-Classical/GlobalMedia.yaml"
+    path: "./ruleset/nico-flow-v2/globalmedia.yaml"
+    proxy: "默认代理"
+  ChinaMax:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/ChinaMax/ChinaMax.yaml"
+    path: "./ruleset/nico-flow-v2/chinamax.yaml"
+    proxy: "默认代理"
+  threads:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Threads/Threads.yaml"
+    path: "./ruleset/nico-flow-v2/threads.yaml"
+    proxy: "默认代理"
+  instagram:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Instagram/Instagram.yaml"
+    path: "./ruleset/nico-flow-v2/instagram.yaml"
+    proxy: "默认代理"
+  twitter:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Twitter/Twitter.yaml"
+    path: "./ruleset/nico-flow-v2/twitter.yaml"
+    proxy: "默认代理"
+  reddit:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Reddit/Reddit.yaml"
+    path: "./ruleset/nico-flow-v2/reddit.yaml"
+    proxy: "默认代理"
+  youtube:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/YouTube/YouTube.yaml"
+    path: "./ruleset/nico-flow-v2/youtube.yaml"
+    proxy: "默认代理"
+  github:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/GitHub/GitHub.yaml"
+    path: "./ruleset/nico-flow-v2/github.yaml"
+    proxy: "默认代理"
+  google-play:
+    type: "http"
+    behavior: "classical"
+    format: "yaml"
+    interval: 86400
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-play.yaml"
+    path: "./ruleset/nico-flow-v2/google-play.yaml"
+    proxy: "默认代理"
+
+rules:
+  - "IP-CIDR,0.0.0.0/32,REJECT,no-resolve"
+  - "IP-CIDR6,::/128,REJECT,no-resolve"
+  - "AND,((IN-TYPE,TUN),(DST-PORT,853)),REJECT"
+  - "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve"
+  - "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve"
+  - "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve"
+  - "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve"
+  - "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve"
+  - "IP-CIDR6,fc00::/7,DIRECT,no-resolve"
+  - "IP-CIDR6,fe80::/10,DIRECT,no-resolve"
+  - "RULE-SET,Lan,DIRECT"
+  - "PROCESS-NAME,com.openai.chatgpt,ChatGPT"
+  - "PROCESS-NAME,com.anthropic.claude,Claude"
+  - "PROCESS-NAME,com.facebook.aura,Muse"
+  - "PROCESS-NAME,com.google.android.apps.bard,Gemini"
+  - "PROCESS-NAME,com.instagram.barcelona,Threads"
+  - "PROCESS-NAME,com.instagram.android,instagram"
+  - "DOMAIN-SUFFIX,chatgpt.com,ChatGPT"
+  - "DOMAIN-SUFFIX,openai.com,ChatGPT"
+  - "DOMAIN-SUFFIX,oaistatic.com,ChatGPT"
+  - "DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT"
+  - "DOMAIN-SUFFIX,sora.com,ChatGPT"
+  - "DOMAIN-SUFFIX,claude.ai,Claude"
+  - "DOMAIN-SUFFIX,claude.com,Claude"
+  - "DOMAIN-SUFFIX,anthropic.com,Claude"
+  - "DOMAIN-SUFFIX,claudeusercontent.com,Claude"
+  - "DOMAIN-SUFFIX,gemini.google.com,Gemini"
+  - "DOMAIN-SUFFIX,aistudio.google.com,Gemini"
+  - "DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini"
+  - "DOMAIN-SUFFIX,muse.ai,Muse"
+  - "DOMAIN-SUFFIX,meta.ai,Muse"
+  - "DOMAIN-SUFFIX,metaaiusercontent.com,Muse"
+  - "DOMAIN-SUFFIX,threads.net,Threads"
+  - "DOMAIN-SUFFIX,threads.com,Threads"
+  - "DOMAIN-SUFFIX,instagram.com,instagram"
+  - "DOMAIN-SUFFIX,cdninstagram.com,instagram"
+  - "DOMAIN-SUFFIX,ig.me,instagram"
+  - "RULE-SET,OpenAI,ChatGPT"
+  - "RULE-SET,Claude,Claude"
+  - "RULE-SET,MuseAI,Muse"
+  - "RULE-SET,Gemini,Gemini"
+  - "RULE-SET,AI规则,AI服务"
+  - "RULE-SET,threads,Threads"
+  - "RULE-SET,instagram,instagram"
+  - "RULE-SET,twitter,X"
+  - "RULE-SET,reddit,Reddit"
+  - "RULE-SET,Telegram,Telegram"
+  - "RULE-SET,youtube,Youtube"
+  - "RULE-SET,Netflix,Netflix"
+  - "RULE-SET,Disney,Disney"
+  - "RULE-SET,TikTok,TikTok"
+  - "RULE-SET,Spotify,Spotify"
+  - "RULE-SET,BiliBili,BiliBili"
+  - "RULE-SET,github,Github"
+  - "RULE-SET,google-play,GooglePlay"
+  - "RULE-SET,Google,Google"
+  - "RULE-SET,Apple,Apple"
+  - "RULE-SET,Microsoft,Microsoft"
+  - "RULE-SET,SteamCN,SteamCN"
+  - "RULE-SET,Steam,Steam"
+  - "RULE-SET,PayPal,PayPal"
+  - "RULE-SET,GlobalMedia,GlobalMedia"
+  - "RULE-SET,ChinaMax,DIRECT"
+  - "GEOIP,CN,DIRECT"
+  - "MATCH,默认代理"

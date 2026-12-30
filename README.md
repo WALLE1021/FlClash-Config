@@ -13,7 +13,9 @@ NicoFlow 是一款为 FlClash 设计的 JavaScript 覆写脚本，支持节点�
 > [!IMPORTANT]
 > NicoFlow 不提供代理节点，也不包含可直接使用的节点订阅。使用前需要自行准备可用的节点配置。
 
-[🚀 快速开始](#quick-start) · [🔗 脚本地址](#script-links) · [🧭 版本选择](#versions) · [📖 使用教程](#tutorial) · [🛠️ 故障排查](#faq)
+[🚀 快速开始](#quick-start) · [🛫 多机场订阅](#multi-sub) · [🔗 脚本地址](#script-links) · [🧭 版本选择](#versions) · [📖 使用教程](#tutorial) · [🛠️ 故障排查](#faq)
+
+**想在一份配置里同时使用多个机场？** 下载 [离线生成器](./NicoFlow-Multi-v2.0.5.html) 或 [Full 三订阅模板](./NicoFlow-Full-3Sub-v2.0.5.yaml)，按[多机场教程](#multi-sub)导入，省去来回切换配置的步骤。
 
 > [!TIP]
 > 日常使用推荐 🔵 Standard；首次使用可以选择 🟢 Lite；需要精细化出口管理选择 🟣 Full。确认原订阅可用 → 添加脚本 → 绑定订阅 → 应用配置 → 切到规则模式 → [验证生效](#verify)。
@@ -23,6 +25,7 @@ NicoFlow 是一款为 FlClash 设计的 JavaScript 覆写脚本，支持节点�
 ## 📑 目录
 
 - [🧭 版本选择](#versions)
+- [🛫 多机场订阅](#multi-sub)
 - [🚀 快速开始](#quick-start)
 - [📖 使用教程](#tutorial)
 - [✅ 如何确认已经生效](#verify)
@@ -100,6 +103,44 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 Standard 虽然没有独立应用出口控制，但仍有应用识别规则，AI、社交、流媒体等业务按分类归入对应策略组。
 
 内置分流规则数量与远程规则集规模属于不同统计口径。Lite 虽然拥有更多本地保底规则，但远程规则集数量和总体规则数据量更少，不代表它比 Full 更复杂。
+
+[↑ 返回顶部](#nicoflow) · [返回目录](#toc)
+
+---
+
+<a id="multi-sub"></a>
+
+## 🛫 多机场订阅
+
+把多个订阅放进同一份本地 YAML，每家机场对应一个独立的 `proxy-providers` 条目。FlClash 分别更新各家的节点，再按 NicoFlow 的规则分组。来自不同机场的同名节点会显示为 `[A] 香港 01`、`[B] 香港 01`、`[C] 香港 01`。
+
+| 选择一种方式 | 适合场景 |
+|---|---|
+| [离线生成器 · HTML](./NicoFlow-Multi-v2.0.5.html) | 支持 Full、Standard、Lite，默认三家，可调整为 1–26 家 |
+| [三订阅模板 · YAML](./NicoFlow-Full-3Sub-v2.0.5.yaml) | 使用 Full，直接编辑三条订阅地址 |
+
+打开上表中的文件，点 GitHub 文件页右上角的 **Download raw file** 下载到本地。请准备能直接返回节点列表的 Clash 或 Mihomo 订阅链接。若订阅只返回下一层 `proxy-providers`，请向服务商获取包含 `proxies` 的版本。
+
+### 方式一 · 用浏览器离线生成
+
+1. 在本机浏览器打开下载的 HTML，按顺序粘贴各家订阅。用「添加订阅」或「移除末行」调整数量。
+2. 选择分流版本和节点更新间隔，点「下载 YAML 配置」。页面只检查链接格式和重复项，不会联网拉取订阅。
+3. 在 FlClash 的「配置」页点「＋」→「文件」，选择刚生成的 YAML，启用后切到「规则」模式。
+
+### 方式二 · 在 FlClash 里填写三条链接
+
+1. 在「配置」→「＋」→「文件」导入 Full 模板，先保留原配置。
+2. 打开新配置卡片菜单 →「编辑」→「配置」。在文件顶部找到 `Nico-A`、`Nico-B`、`Nico-C`，仅替换三条包含 `.invalid` 的 `url`，保留双引号。测速和规则集地址无需修改。
+3. 先保存文件，再保存配置。启用新配置并选择「规则」模式。日后换一家机场，只需更新对应的订阅地址。
+
+### 验证与维护
+
+- **确认节点**　首次使用需联网下载节点和远程规则集。在「代理」→「手动选择」检查各家的前缀。如果缺一家，先检查该链接能否直连下载，再查看日志中的代理集更新结果。
+- **分别选出口**　例如在 Full 中让 ChatGPT 选美国组、Netflix 选新加坡组，再到两个地区组分别选取 `[A]` 和 `[B]` 节点。引用同一地区组的应用共享该组的选择，单条连接只使用一个出口。
+- **更新与多端**　节点默认每 6 小时独立更新。手机和电脑各自导入、各自拉取，修改本地文件不会同步到其他设备。生成的分流策略固定为 v2.0.5，无需再绑定脚本。若希望跟随仓库新版，可在这份配置的「扩展」中[绑定对应的远程脚本](#tutorial)。
+
+> [!WARNING]
+> 请只在本机填写真实订阅。导出的 YAML 和复制的完整配置包含订阅密钥，不要提交到仓库、公开分享或贴进 Issue。
 
 [↑ 返回顶部](#nicoflow) · [返回目录](#toc)
 
@@ -2239,12 +2280,12 @@ https://raw.githubusercontent.com/aaANDkk/Qure_Style_SVG/main/icon/svg/common/Au
 <details>
 <summary><strong>🧪 测试、性能与已知限制</strong></summary>
 
-测试日期 2026-12-29，执行环境为 Node.js v22.23.5 与 Rust `regex` 1.x（`rustc 1.100.0`）。验证状态如下：
+2026-12-30 在 Node.js v24.24.0 下复测离线回归套件。其余基准和资源检查沿用 2026-12-29 的记录，环境为 Node.js v22.23.5 与 Rust `regex` 1.x（`rustc 1.100.0`）。
 
 | 测试项目 | 验证状态 | 说明 |
 |---|---|---|
 | JavaScript 语法检查 | 已完成 | 三版脚本（`node --check`） |
-| Node.js 自动化回归测试 | 已完成 | `node tests/regression.js`（55 项全通过） |
+| Node.js 自动化回归测试 | 已完成 | `node tests/regression.js`（59 项全通过，含 4 项多机场测试） |
 | Rust `regex` 编译与匹配 | 已完成 | 全部 24 条唯一配置正则通过编译与用例验证 |
 | 第三方资源检测 | 已完成 | `node tests/check-resources.js`（66 个 URL 全可达，1 条兼容性告警） |
 | Concord 内核运行 | 未系统完成 | 以实际设备结果为准 |
@@ -2273,6 +2314,12 @@ node tests/check-resources.js   # 第三方规则集与图标定期/手动检查
 <a id="changelog"></a>
 
 ## 📝 更新记录
+
+**2026-12-30 · 多机场订阅工具（基于 v2.0.5）**
+
+- 新增 [Full 三订阅模板](./NicoFlow-Full-3Sub-v2.0.5.yaml) 和 [三版离线生成器](./NicoFlow-Multi-v2.0.5.html)，支持来源前缀和独立更新。详见[多机场订阅](#multi-sub)。
+- 新增离线回归测试，检查公开模板只含占位地址，以及生成器在 1、3、4 和 26 个订阅下与三版脚本的输出是否一致。
+- 保留 Full、Standard、Lite 现有 JS 和单订阅用法。
 
 Full、Standard、Lite 是产品版本差异；v1.2.6、v2.0.1、v2.0.4、v2.0.5 是技术迭代历史。
 
