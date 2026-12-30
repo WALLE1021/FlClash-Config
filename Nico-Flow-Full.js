@@ -1,26 +1,13 @@
 /**
- * NicoFlow Full v2.0.5 draft-fix3
- * 本稿修复：AI 专线动态筛选误收/漏收节点；家宽组支持繁体「家寬」；兼容 null 代理字段；修正港口误判、补美国词库；补回环直连；AI 专线改为家宽优先、常规美日新兜底；Google DoH 改用 IP。
- * 日期：2026-12-29
- * 入口仍为 main(config)，直接绑定到机场订阅配置，不含任何机场地址或节点凭据。
- * 规格：纯静态订阅 28 个策略组（含动态订阅时另加 6 个隐藏子组） / 27 个规则集 / 67 条内置规则，独立缓存目录（./ruleset/nico-flow-v2/）。
- * 适配 FlClash（Concord Rust 内核）：全部 filter / exclude-filter 正则不使用前后向环视与反向引用，
- * 改用 Rust regex 兼容的非捕获边界写法；保留 smart 类型、default-selected 与 empty-fallback。
- * v2.0.5 稳定性修复：
- *   - 统一地区关键词数据源，AI 专线动态歧义排除与静态地区识别同源生成，修复机场代码、城市、
- *     运营商及数字分隔组合（如 US1JP、LAX-TYO、洛杉矶-东京、软银-美国）漏检；
- *   - 台湾补充 taipei / 臺灣，修复台北南港/臺北南港/高雄小港因单字「港」导致的港台双命中；
- *   - 公告节点排除规则补充英文边界与语境判断（避免误删 Preset、Telegram 专线、10GB 专线等）；
- *   - 统一内置运行时引用校验，覆盖 proxy-providers.*.proxy / override.dialer-proxy
- *     失效引用检测与确定性下载依赖循环检测；
- *   - 节点与内置保留名冲突提前报错；空 dialer-proxy 按未设置处理且校验失败不改原配置；
- *   - 纯动态 Provider 模式下 select 组省略空 proxies 数组与无效 default-selected。
- * 历史关键修复：
- *   - v2.0.4：AI 动态歧义缩写严格边界、无原型链式循环映射、中文倍率结束边界；
- *   - v2.0.3：地区受限业务指定地区全缺失默认空地区组 REJECT；链式代理循环检测；倍率完整边界；
- *   - v2.0.2：地区存在性三态；多地区歧义保守分类；营销词仅作同倍率 tie-break；Muse/Threads/IG 保底。
- * DNS 参考 xiaolin-007/clash-verge-script（国内/国外 DoH、fake-ip、分流解析架构）；含 sniffer 覆盖。
- * 不调用外部 JS、不传输用户配置；规则由客户端从固定公开 URL 更新。
+ * NicoFlow Full v2.0.6 · 2026-12-30
+ * 基于 a01f800。通过 main(config) 处理单机场、动态订阅及混合配置。
+ * 28 个可见策略组，含动态订阅时另建 6 个隐藏的 AI 档位。保留 27 个远程规则集。
+ * 共享验证与支付域名按应用优先分流，国内应用仅对指定共享域名直连。
+ * 国外 DoH 固定走故障转移组。直连订阅的主机、代理节点及国内域名使用独立加密解析。
+ * 私有名称优先使用 hosts，未找到时不向公共 DNS 查询。客户端 DNS 覆写可能改变运行时行为。
+ * 脚本自身不发起网络请求，不包含真实订阅或节点凭据。
+ * Developed-by: ChatGPT (OpenAI Codex, GPT-6)
+ * Delivered-by: Muse
  */
 
 var PORTABLE_SOURCES = {
@@ -292,24 +279,100 @@ function portableAutomatic(name,type,members,use,filter,interval,lazy,url,expect
   return obj;
 }
 
-function portableDNS() {
-  var domestic=["https://223.5.5.5/dns-query","https://doh.pub/dns-query"];
-  // 境外上游仅保留 Cloudflare 与 Google 两家 DoH；国内域名经 nameserver-policy 走国内 DoH。
-  var foreign=["https://1.1.1.1/dns-query","https://8.8.8.8/dns-query"];
+// 共享域名只在已知应用内使用专属出口。普通浏览器无法从域名反推它所属的标签页。
+var PORTABLE_STRIPE = ["stripe.com","stripe.network","stripecdn.com"];
+var PORTABLE_CHALLENGE = "challenges.cloudflare.com";
+var PORTABLE_CN_APPS = ["com.ss.android.ugc.aweme","com.ss.android.article.news","com.lemon.lv","com.larus.nova"];
+var PORTABLE_BYTE_SHARED = ["snssdk.com","bytedapm.com","ttwebview.com","tik-tokapi.com",
+  "tiktokd.net","tiktokd.org","tiktokrow-cdn.com"];
+var PORTABLE_DNS_EXIT = "故障转移";
+var PORTABLE_DNS_DENY_TYPES = "direct|compatible|pass|reject|reject-drop|dns";
+var PORTABLE_DNS_SAFE = ["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","sora.com",
+  "claude.ai","claude.com","anthropic.com","claudeusercontent.com","muse.ai","meta.ai","metaaiusercontent.com",
+  "google.com","googleapis.com","googleusercontent.com","gstatic.com","github.com","githubusercontent.com",
+  "youtube.com","netflix.com","disneyplus.com","tiktok.com","instagram.com","threads.com","threads.net",
+  PORTABLE_CHALLENGE].concat(PORTABLE_STRIPE,PORTABLE_BYTE_SHARED);
+var PORTABLE_LOCAL_NAMES = ["lan","local","localdomain","internal","home.arpa","localhost"];
+
+function portableLocalReverse(){
+  // 只隔离私有、链路本地、回环和共享地址的反查，保留公网 PTR 查询。
+  var v4=["0","10","127","168.192","254.169"], i;
+  for(i=16;i<=31;i++)v4.push(i+".172");
+  for(i=64;i<=127;i++)v4.push(i+".100");
+  return v4.map(function(s){return s+".in-addr.arpa";}).concat([
+    "c.f.ip6.arpa","d.f.ip6.arpa","8.e.f.ip6.arpa","9.e.f.ip6.arpa","a.e.f.ip6.arpa","b.e.f.ip6.arpa",
+    "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa"]);
+}
+function portableSuffixKeys(domains){
+  return domains.map(function(d){return "+."+d;}).join(",");
+}
+// YAML 的简单键有长度上限，按批写入私有反查区。
+function portablePrivateKeys(){
+  var reverse=portableLocalReverse(), keys=[portableSuffixKeys(PORTABLE_LOCAL_NAMES)];
+  for(var i=0;i<reverse.length;i+=20)keys.push(portableSuffixKeys(reverse.slice(i,i+20)));
+  return keys;
+}
+// 订阅尚未加载时不能依赖它自己的节点。只取直连下载地址中的主机名，不复制路径、查询参数或认证信息。
+function portableSourceHost(provider){
+  if(!portableObj(provider)||provider.type!=="http"||typeof provider.url!=="string")return "";
+  if(typeof provider.proxy==="string"&&provider.proxy.trim()&&provider.proxy.trim()!=="DIRECT")return "";
+  var m=/^https?:\/\/(?:[^\/?#@\s]*@)?([a-z0-9.-]+)(?::[0-9]+)?(?:[\/?#]|$)/i.exec(provider.url.trim());
+  if(!m)return "";
+  var host=m[1].toLowerCase().replace(/\.$/,"");
+  if(!host||host.length>253||host.indexOf(".")<1||/^[0-9.]+$/.test(host))return "";
+  if(host.split(".").some(function(l){return !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l);}))return "";
+  if(PORTABLE_LOCAL_NAMES.concat(PORTABLE_DNS_SAFE,["in-addr.arpa","ip6.arpa"]).some(function(d){
+    return host===d||host.slice(-(d.length+1))==="."+d;
+  }))return "";
+  return host;
+}
+function portableDNS(providers) {
+  // 引导解析不依赖代理或上游域名。上游证书由内核按正常 TLS 规则校验。
+  var bootstrap=["https://223.5.5.5/dns-query","https://223.6.6.6/dns-query"];
+  var domestic=[bootstrap[0],"https://doh.pub/dns-query"];
+  var localDoH=domestic.map(function(u){return u+"#DIRECT";});
+  var foreign=["https://1.1.1.1/dns-query","https://8.8.8.8/dns-query"].map(function(u){
+    return u+"#"+PORTABLE_DNS_EXIT;
+  });
+  var nodePolicy={}, policy={};
+  // 已有 hosts 映射优先。没有内网解析器时在本地结束查询，不向公网递交私有名称。
+  portablePrivateKeys().forEach(function(key){
+    policy[key]=["rcode://name_error"];
+    nodePolicy[key]=["rcode://name_error"];
+  });
+  policy[portableSuffixKeys(PORTABLE_DNS_SAFE)]=foreign.slice();
+  Object.keys(providers||{}).forEach(function(name){
+    var host=portableSourceHost(providers[name]);
+    if(host)policy[host]=localDoH.slice();
+  });
+  // 对跨境业务与国内列表重叠的主机优先保护查询。DNS 没有应用进程上下文。
+  policy["rule-set:youtube,Netflix,Disney,TikTok,Spotify,Telegram,GlobalMedia,threads,instagram,twitter,reddit,github,google-play,Google"]=foreign.slice();
+  policy["rule-set:ChinaMax"]=localDoH.slice();
   return {
     enable:true,listen:"127.0.0.1:1053",ipv6:false,"prefer-h3":false,"respect-rules":true,
-    "use-system-hosts":false,"cache-algorithm":"arc","enhanced-mode":"fake-ip",
+    "use-hosts":true,"use-system-hosts":false,"cache-algorithm":"arc","enhanced-mode":"fake-ip",
     "fake-ip-range":"198.18.0.1/16",
-    "fake-ip-filter":["+.lan","+.local","+.msftconnecttest.com","+.msftncsi.com",
+    "fake-ip-filter":["+.lan","+.local","+.localdomain","+.internal","+.home.arpa","+.localhost",
+      "+.msftconnecttest.com","+.msftncsi.com",
       "localhost.ptlogin2.qq.com","localhost.sec.qq.com","+.in-addr.arpa","+.ip6.arpa",
       "time.*.com","time.*.gov","pool.ntp.org","localhost.work.weixin.qq.com",
       "captive.apple.com","connect.rom.miui.com","+.pool.ntp.org",
       "+.stun.*.*","+.stun.*.*.*","+.stun.*.*.*.*","stun.l.google.com","*.mcdn.bilivideo.cn"],
-    "default-nameserver":["223.5.5.5","119.29.29.29"],
-    nameserver:foreign,"proxy-server-nameserver":domestic.slice(),
-    "direct-nameserver":domestic.slice(),"nameserver-policy":{"rule-set:Lan,ChinaMax":domestic.slice()}
+    "default-nameserver":bootstrap,"proxy-server-nameserver":domestic,
+    "proxy-server-nameserver-policy":nodePolicy,
+    nameserver:foreign,"nameserver-policy":policy,
+    "direct-nameserver":foreign.slice(),"direct-nameserver-follow-policy":true
   };
 }
+function portableTun(original){
+  // 保留客户端的启用状态、路由和其他选项。Concord 的 any:53 同时接管进入 TUN 的 TCP、UDP。
+  var tun=portableObj(original)?portableCloneObj(original):{};
+  var old=tun["dns-hijack"];
+  var entries=Array.isArray(old)?old:(typeof old==="string"&&old.trim()?[old]:[]);
+  tun["dns-hijack"]=portableUnique(["any:53"].concat(entries));
+  return tun;
+}
+
 function portableSniffer() {
   return {
     enable:true,"force-dns-mapping":true,"parse-pure-ip":true,"override-destination":false,
@@ -333,6 +396,26 @@ function portableProviders() {
   });
   return p;
 }
+// 在远程规则集之前处理跨应用共享的主机。条件先检查域名，避免对无关请求做进程查找。
+function portableAnyRule(type,items){
+  return "OR,("+items.map(function(v){return "("+type+","+v+")";}).join(",")+")";
+}
+function portableSharedRules(){
+  var cnTargets=portableAnyRule("DOMAIN-SUFFIX",PORTABLE_BYTE_SHARED);
+  var cnApps=portableAnyRule("PROCESS-NAME",PORTABLE_CN_APPS);
+  var payment=portableAnyRule("DOMAIN-SUFFIX",PORTABLE_STRIPE);
+  var shared="OR,((DOMAIN,"+PORTABLE_CHALLENGE+"),("+payment+"))";
+  // Android 专属应用由前面的进程规则识别。桌面客户端的共享请求也跟随所属应用。
+  function app(names,group){
+    return "AND,(("+shared+"),("+portableAnyRule("PROCESS-NAME",names)+")),"+group;
+  }
+  return [
+    "AND,(("+cnTargets+"),("+cnApps+")),DIRECT",
+    app(["ChatGPT","ChatGPT.exe","Codex","Codex.exe"],"ChatGPT"),
+    app(["Claude","Claude.exe","Claude Code","claude-code","claude-desktop","claude-desktop.exe"],"Claude"),
+    "DOMAIN,"+PORTABLE_CHALLENGE+",默认代理"
+  ].concat(PORTABLE_STRIPE.map(function(d){return "DOMAIN-SUFFIX,"+d+",默认代理";}));
+}
 function portableRules() {
   var rules=[
     "IP-CIDR,0.0.0.0/32,REJECT,no-resolve","IP-CIDR6,::/128,REJECT,no-resolve",
@@ -348,6 +431,7 @@ function portableRules() {
     "PROCESS-NAME,com.openai.chatgpt,ChatGPT","PROCESS-NAME,com.anthropic.claude,Claude",
     "PROCESS-NAME,com.facebook.aura,AI服务","PROCESS-NAME,com.google.android.apps.bard,AI服务",
     "PROCESS-NAME,com.instagram.barcelona,默认代理","PROCESS-NAME,com.instagram.android,默认代理",
+  ].concat(portableSharedRules(),[
     // 内置基础服务域名，远程规则缓存失效时仍有明确归属。
     "DOMAIN-SUFFIX,chatgpt.com,ChatGPT","DOMAIN-SUFFIX,openai.com,ChatGPT",
     "DOMAIN-SUFFIX,oaistatic.com,ChatGPT","DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT",
@@ -364,7 +448,10 @@ function portableRules() {
     "DOMAIN-SUFFIX,threads.net,默认代理","DOMAIN-SUFFIX,threads.com,默认代理",
     "DOMAIN-SUFFIX,instagram.com,默认代理","DOMAIN-SUFFIX,cdninstagram.com,默认代理",
     "DOMAIN-SUFFIX,ig.me,默认代理",
-    "RULE-SET,OpenAI,ChatGPT","RULE-SET,Claude,Claude","RULE-SET,MuseAI,AI服务",
+    "RULE-SET,OpenAI,ChatGPT",
+    // Claude 规则源包含过宽的 stripe 关键词。支付服务已在上面处理，其他同名域名交给后续规则。
+    "AND,((NOT,((DOMAIN-KEYWORD,stripe))),(RULE-SET,Claude)),Claude",
+    "RULE-SET,MuseAI,AI服务",
     "RULE-SET,Gemini,AI服务","RULE-SET,AI规则,AI服务",
     "RULE-SET,threads,默认代理","RULE-SET,instagram,默认代理","RULE-SET,twitter,默认代理",
     "RULE-SET,reddit,默认代理","RULE-SET,Telegram,Telegram","RULE-SET,youtube,Youtube",
@@ -375,7 +462,7 @@ function portableRules() {
     "RULE-SET,PayPal,PayPal","RULE-SET,GlobalMedia,GlobalMedia","RULE-SET,ChinaMax,DIRECT",
     "GEOIP,CN,DIRECT",
     "MATCH,默认代理"
-  ];
+  ]);
   return rules;
 }
 
@@ -404,6 +491,53 @@ function portableRuleInfo(rule) {
   }
   return { target: target, ruleSet: ruleSet };
 }
+// 仅在构建本版的完整 DNS 配置时调用。避免不存在的组名被内核当作接口名处理。
+function portableValidateDNS(dns,groups,sets){
+  var group=groups[PORTABLE_DNS_EXIT];
+  if(!group||group.type!=="fallback"||group["empty-fallback"]!=="REJECT"||
+     group["exclude-type"]!==PORTABLE_DNS_DENY_TYPES||
+     (group.proxies||[]).some(function(n){return n!=="REJECT"&&(groups[n]||PORTABLE_BUILTIN.indexOf(n)>=0);}))
+    throw Error("DNS 需要只包含代理节点的故障转移组，空组必须拒绝连接");
+  if(!dns.enable||!dns["respect-rules"]||!dns["direct-nameserver-follow-policy"]||
+     dns["use-system-hosts"]!==false||(dns.fallback||[]).length)
+    throw Error("DNS 策略禁止关闭解析保护或添加后备解析");
+  function validateList(list,mode){
+    if(!Array.isArray(list)||!list.length)throw Error("DNS 上游不能为空");
+    list.forEach(function(s){
+      if(mode==="private"&&s==="rcode://name_error")return;
+      if(typeof s!=="string"||!/^https:\/\/[a-z0-9.-]+\/dns-query(?:#[^#&\s]+)?$/i.test(s))
+        throw Error("DNS 仅允许经过证书校验的 HTTPS 上游");
+      var parts=s.split("#"), exit=parts[1]||"";
+      if(mode==="private")throw Error("内网名称不得提交到公网");
+      if(mode==="bootstrap"&&!/^https:\/\/(?:\d{1,3}\.){3}\d{1,3}\//.test(s))
+        throw Error("引导 DNS 不得依赖另一个域名");
+      if((mode==="bootstrap"||mode==="node")&&exit)
+        throw Error("引导或节点 DNS 不得依赖代理组");
+      if(mode==="foreign"&&exit!==PORTABLE_DNS_EXIT)throw Error("国外 DNS 必须经过故障转移组");
+      if(mode==="domestic"&&exit!=="DIRECT")throw Error("国内 DNS 必须使用直连的加密上游");
+    });
+  }
+  validateList(dns["default-nameserver"],"bootstrap");
+  validateList(dns["proxy-server-nameserver"],"node");
+  validateList(dns.nameserver,"foreign");
+  validateList(dns["direct-nameserver"],"foreign");
+  var local=portablePrivateKeys();
+  var protect=portableSuffixKeys(PORTABLE_DNS_SAFE);
+  var normal=dns["nameserver-policy"]||{},node=dns["proxy-server-nameserver-policy"]||{};
+  if(local.some(function(k){return !portableHas(normal,k)||!portableHas(node,k);})||!portableHas(normal,protect)||
+      !portableHas(normal,"rule-set:ChinaMax"))throw Error("DNS 分流或私有名称隔离规则缺失");
+  Object.keys(node).forEach(function(k){validateList(node[k],"private");});
+  Object.keys(normal).forEach(function(k){
+    if(local.indexOf(k)>=0){validateList(normal[k],"private");return;}
+    if(k.indexOf("rule-set:")===0){
+      k.slice(9).split(",").forEach(function(n){
+        if(!sets[n])throw Error("DNS 引用了不存在的规则集");
+      });
+    }
+    validateList(normal[k],k==="rule-set:ChinaMax"||(k.indexOf("+.")!==0&&k.indexOf("rule-set:")!==0)?"domestic":"foreign");
+  });
+}
+
 // 统一运行时引用完整性与循环依赖校验（全部在写回 config 前完成，失败不留下部分覆写）。
 function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProviders, everyName, oldGroupMap) {
   var builtinMap = portableSet(PORTABLE_BUILTIN);
@@ -466,8 +600,11 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
     var info = portableRuleInfo(r);
     if (!isGroupOrBuiltin(info.target))
       throw Error("规则目标不存在：" + r);
-    if (info.ruleSet !== null && !ruleProviderMap[info.ruleSet])
-      throw Error("规则引用了不存在的规则集：" + r);
+    // 包括 AND / OR / NOT 内嵌的 RULE-SET。
+    var re=/(?:^|\()RULE-SET,([^,()]+)/g, m;
+    while((m=re.exec(r))!==null){
+      if(!ruleProviderMap[m[1]])throw Error("规则引用了不存在的规则集："+m[1]);
+    }
   });
 
   // 12. rule-providers.*.proxy 校验。
@@ -488,6 +625,8 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
       });
     }
   });
+
+  if(dns&&dns.enable===true)portableValidateDNS(dns,groupByName,ruleProviderMap);
 
   // 15. 静态节点 dialer-proxy 校验与空值标记（不直接修改原始节点对象）。
   var nodeDialer = Object.create(null);
@@ -519,7 +658,7 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
   var hasProviderCopy = false;
   providerNames.forEach(function (pname) {
     var pv = proxyProviders[pname];
-    if (!portableObj(pv)) return;
+    if(!pname.trim()||!portableObj(pv))throw Error("动态订阅必须有有效名称和配置对象");
     var label = "动态订阅「" + pname + "」";
     if (portableHas(pv, "proxy") && pv.proxy !== undefined) {
       if (pv.proxy !== null && typeof pv.proxy !== "string")
@@ -531,6 +670,16 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
         throw Error(formatInvalidRef(label, "proxy", pv.proxy));
       } else {
         providerProxy[pname] = pv.proxy;
+      }
+    }
+    // 仅在没有生效的 override 时采用顶层拨号代理，避免遗漏节点依赖循环。
+    var nested=portableObj(pv.override)?pv.override["dialer-proxy"]:null;
+    if(!(typeof nested==="string"&&nested.trim())&&portableHas(pv,"dialer-proxy")&&pv["dialer-proxy"]!=null){
+      var top=pv["dialer-proxy"];
+      if(typeof top!=="string")throw Error(label+"的 dialer-proxy 必须是字符串");
+      if(top.trim()){
+        if(!isLegalTarget(top))throw Error(formatInvalidRef(label,"dialer-proxy",top));
+        providerDialer[pname]=top;
       }
     }
     if (portableObj(pv.override) && portableHas(pv.override, "dialer-proxy") && pv.override["dialer-proxy"] !== undefined) {
@@ -693,7 +842,8 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
   providerNames.forEach(function (pname) {
     var checks = [
       { field: "proxy", target: providerProxy[pname] },
-      { field: "override.dialer-proxy", target: providerDialer[pname] }
+      { field: portableObj(proxyProviders[pname].override)&&proxyProviders[pname].override["dialer-proxy"]?
+          "override.dialer-proxy":"dialer-proxy", target: providerDialer[pname] }
     ];
     checks.forEach(function (item) {
       if (!item.target) return;
@@ -719,7 +869,7 @@ function portableValidate(groups, ruleProviders, rules, dns, nodes, proxyProvide
   }
   var cleanProviders = null;
   if (hasProviderCopy) {
-    cleanProviders = {};
+    cleanProviders = Object.create(null);
     Object.keys(proxyProviders).forEach(function (pname) {
       var pv = proxyProviders[pname];
       if (!strippedProviderProxy[pname] && !strippedProviderDialer[pname]) {
@@ -819,7 +969,16 @@ function main(config) {
   groups.push(portableSelection("默认代理",orderedOptions.filter(function(n){return n!=="默认代理";}).concat([PORTABLE_AI,PORTABLE_HOME,"DIRECT"]),null,null,"智能优选"));
   groups.push(portableNodeSelection("手动选择",real,providerNames,""));
   groups.push(portableAutomatic("延迟优选","url-test",real,providerNames,"",900,true));
-  groups.push(portableAutomatic("故障转移","fallback",failNodes,providerNames,"",1200,true));
+  // 复用现有组，禁止订阅伪装成普通节点的直连、内置 DNS 及跳过策略成为 DNS 出口。
+  var blockedTypes=portableSet(PORTABLE_DNS_DENY_TYPES.split("|"));
+  var nonProxy=portableSet(nodes.filter(function(p){
+    return portableObj(p)&&typeof p.type==="string"&&blockedTypes[p.type.toLowerCase()];
+  }).map(function(p){return p.name;}));
+  var fail=portableAutomatic(PORTABLE_DNS_EXIT,"fallback",failNodes.filter(function(n){
+    return !nonProxy[n];
+  }),providerNames,"",1200,true);
+  fail["exclude-type"]=PORTABLE_DNS_DENY_TYPES;
+  groups.push(fail);
   groups.push(portableAutomatic("智能优选",PORTABLE_SMART_TYPE,real,providerNames,"",900,true));
 
   aiBusiness("ChatGPT");
@@ -846,11 +1005,8 @@ function main(config) {
     var r=PORTABLE_REGIONS[i];
     groups.push(portableNodeSelection(r.name,by[i],providerNames,r.pattern,portableRegionExclude(i)));
   });
-  // AI 专线本身是底层节点组，不能引用自身或上层 AI 服务组，避免循环。
-  // 动态 filter 只允许美/新/日家宽节点（无环视等价式），exclude-filter 排除港/台与双地区歧义节点；
-  // 无符合条件的成员时 empty-fallback 为 REJECT，不回退 DIRECT 或通用代理组；有成员但测速全失败时行为由内核决定。
-  // 静态节点为全部美国→全部日本→全部新加坡家宽节点的严格 Fallback 顺序，不取样不截断；
-  // 动态节点由内核按 Provider 顺序追加，不保证与静态节点完全一致的地区顺序。
+  // 家宽优先，常规节点兜底。每一档按美国、日本、新加坡排序，排除歧义地区。
+  // 动态和混合订阅通过隐藏子组保证档位顺序，空子组使用 REJECT。
   var aiExclude=[PORTABLE_NOTICE,PORTABLE_REGIONS[0].pattern,PORTABLE_REGIONS[4].pattern,portableAiAmbiguityExclude()].join("`");
   if(!providerNames.length){
     // 纯静态订阅：单个 Fallback 组按列表顺序即可，不加 filter。
@@ -879,7 +1035,8 @@ function main(config) {
     if(PORTABLE_ICONS[g.name])g.icon=PORTABLE_ICONS[g.name];
   });
 
-  var dns=portableDNS();
+  var dns=portableDNS(providers);
+  var tun=portableTun(config.tun);
   var sniffer=portableSniffer();
   var ruleProviders=portableProviders();
   var rules=portableRules();
@@ -888,6 +1045,7 @@ function main(config) {
   // 全部校验通过后才写回策略、规则、规则源、DNS 及 sniffer；保留 proxies、proxy-providers、hosts、端口等其余配置。
   config.mode="rule";
   config.dns=dns;
+  config.tun=tun;
   config.sniffer=sniffer;
   config["find-process-mode"]="strict";
   config["proxy-groups"]=groups;

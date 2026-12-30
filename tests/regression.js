@@ -14,7 +14,7 @@ const SCRIPTS = [
     key: "Full",
     file: "Nico-Flow-Full.js",
     groups: 28,
-    rules: 67,
+    rules: 74,
     providers: 27,
     hasRegions: true,
     hasAi: true,

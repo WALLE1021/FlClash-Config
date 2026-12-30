@@ -565,6 +565,9 @@ https://doh.pub/dns-query
 
 Fake-IP 过滤包含局域网、时间同步、STUN、推送等 20 项，完整列表见脚本源码。
 
+> **Full v2.0.6 DNS 说明**：国外 DoH 为 `https://1.1.1.1/dns-query` 与 `https://8.8.8.8/dns-query` 并固定走故障转移组；直连订阅主机、代理节点及国内域名使用独立加密解析；私有名称优先 hosts。下方通用表述以 Standard / Lite 为主，Full 以本说明与脚本源码为准。Full 内置规则 74 条。
+
+
 </details>
 
 <details>

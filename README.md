@@ -2,7 +2,7 @@
 
 # NicoFlow · FlClash 脚本｜自动分流与覆写脚本
 
-![版本](https://img.shields.io/badge/NicoFlow-v2.0.5-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
+![版本](https://img.shields.io/badge/NicoFlow-v2.0.6-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
 
 NicoFlow 是一款为 FlClash 设计的 JavaScript 覆写脚本，支持节点自动分组、智能选择、故障转移、AI 专线、流媒体分流和独立应用出口管理。
 
@@ -88,7 +88,7 @@ https://raw.githubusercontent.com/WALLE1021/FlClash-Config/refs/heads/main/Nico-
 | 项目 | 🔵 Standard | 🟢 Lite | 🟣 Full |
 |---|:---:|:---:|:---:|
 | 策略组 | 15 | 3 | 28 |
-| 内置规则 | 67 | 73 | 65 |
+| 内置规则 | 67 | 73 | 74 |
 | 远程规则集 | 15 | 3 | 27 |
 | 分类出口 | ✅ | ❌ | ✅ |
 | 单应用出口 | ❌ | ❌ | ✅ |

@@ -2,9 +2,19 @@
 
 ## 📝 更新记录
 
-Full、Standard、Lite 是产品版本差异；v1.2.6、v2.0.1、v2.0.4、v2.0.5 是技术迭代历史。
+Full、Standard、Lite 是产品版本差异；v1.2.6、v2.0.1、v2.0.4、v2.0.5、v2.0.6 是技术迭代历史。
 
-**当前版本：v2.0.5（2026-12-29 · 稳定性修复与工程质量改进）**
+**当前版本：Full v2.0.6（2026-12-30 · 共享域名分流与 DNS 防泄露优化；Standard / Lite 仍为 v2.0.5）**
+
+- 优化 Cloudflare 验证请求分流；修复 Stripe 支付域名被错误分配至 AI 策略组；
+- 优化抖音、今日头条、剪映、豆包等国内应用共享域名分流；
+- 强化 DNS 防泄露，优化国内外加密 DNS 分流及代理故障处理；
+- 加强 DNS、策略组及规则引用完整性校验；
+- Full 保留 28 个可见策略组、6 个动态隐藏子组、27 个远程规则集，内置规则更新至 74 条。
+- Developed-by: ChatGPT (OpenAI Codex, GPT-6)
+- Delivered-by: Muse
+
+**v2.0.5（2026-12-29 · 稳定性修复与工程质量改进）**
 
 - **动态 Provider 引用与循环检测**：统一校验 `proxy-providers.*.proxy`、`proxy-providers.*.override.dialer-proxy`、`rule-providers.*.proxy` 与 `proxies[].dialer-proxy`；区分被移除的旧策略组与未知目标，并新增确定性下载依赖循环检测（存在 `DIRECT` 或独立出口时不误报）；
 - **统一三版运行时引用校验**：Standard、Full 补齐并统一 `portableValidate`，完整校验重名、内置保留名冲突、自引用、循环、`default-selected`、`empty-fallback`、`use`、`RULE-SET`、规则目标（含 `AND`/`OR`/`NOT`/`MATCH`/`no-resolve`）及 DNS `nameserver-policy` 引用；校验失败不修改原始 `config`；
