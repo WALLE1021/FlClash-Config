@@ -202,34 +202,6 @@ function portableCloneObj(o) {
 function portableMatch(s, pat) {
   return new RegExp(pat.replace(/^\(\?i\)/,""),"i").test(s);
 }
-// 倍率识别：支持「倍率：1」「倍率1」「x1」「×1」「1x」「1×」「0.5x」等写法。
-// 字母边界严格：LAX01、SJC02 等机场代码中的 x 前后为字母/数字串，不会被误判为倍率。
-function portableMultiplier(name) {
-  // 完整边界匹配：数值前后不得紧跟字母/数字/小数点，禁止小数截断与部分匹配；
-  // 中文「倍率」前缀与英文前后缀统一结束边界。JS 内部正则，不写入配置。
-  // 例：x1.5ms、倍率：1.5ms（延迟单位）、倍率：1TB（流量）、2x3（尺寸/编号）、
-  // LAX01、SJC02、残缺小数与多重小数点均返回 null；倍率 ≤0 返回 null。
-  var m=name.match(/倍率\s*[:：]?\s*(-?\d+(?:\.\d+)?)(?![a-z0-9.])/i);
-  if(m)return parseFloat(m[1])>0?parseFloat(m[1]):null;
-  // 明确负倍率（如「US -1x」）保守返回 null；连字符作分隔符的「US-1x」仍按 1 倍识别。
-  if(/(?:^|[\s(（【])-\d+(?:\.\d+)?\s*[x×](?![a-z0-9.])/i.test(name))return null;
-  m=name.match(/(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)\s*[x×](?![a-z0-9.])/i);
-  if(m)return parseFloat(m[1])>0?parseFloat(m[1]):null;
-  m=name.match(/(?:^|[^a-z0-9.])[x×]\s*(\d+(?:\.\d+)?)(?![a-z0-9.])/i);
-  if(m)return parseFloat(m[1])>0?parseFloat(m[1]):null;
-  return null;
-}
-// AI 专线静态取样：倍率低者优先（未标注按 1 倍计，不优于明确低倍率节点）；
-// 「专线/优化/精品/高速」等营销词仅作同倍率 tie-break，不压过倍率与订阅顺序，不作为线路质量判定。
-function portableAiPick(list,limit) {
-  return list.map(function(n,i){
-      var mult=portableMultiplier(n);
-      return {n:n,i:i,mult:(mult===null?1:mult),
-        marketing:/专线|專線|优化|優化|精品|高速|直连|直連/.test(n)?0:1};
-    })
-    .sort(function(a,b){return a.mult-b.mult||a.marketing-b.marketing||a.i-b.i;})
-    .slice(0,limit).map(function(x){return x.n;});
-}
 function portableExcluded(name) {
   return PORTABLE_EXCLUSIONS.some(function(p){return portableMatch(name,p);});
 }
@@ -787,7 +759,8 @@ function main(config) {
   var other=real.filter(function(n){return covered.indexOf(n)<0;});
   var aiOrder=[3,2,1]; // US > JP > SG
   var aiFilter=aiOrder.map(function(i){return PORTABLE_REGIONS[i].pattern;}).join("`");
-  var aiNodes=portableUnique(portableAiPick(by[3],5).concat(portableAiPick(by[2],3),portableAiPick(by[1],2)));
+  // AI 专线不取样：全部美国→全部日本→全部新加坡，同地区保持原订阅顺序。
+  var aiNodes=portableUnique(by[3].concat(by[2],by[1]));
   // 全量故障转移：地区组及未归类节点取并集，覆盖全部通过排除筛选的真实节点。
   var failNodes=portableInterleave(by.concat([other]),real.length);
 
@@ -872,8 +845,8 @@ function main(config) {
   // AI 专线本身是底层节点组，不能引用自身或上层 AI 服务组，避免循环。
   // 动态过滤只允许美/日/新，且排除同时命中港/台或双地区的歧义节点；无符合条件的成员时 empty-fallback 为 REJECT，
   // 不回退 DIRECT 或通用代理组；有成员但测速全失败时行为由内核决定。
-  // 静态节点顺序为美(≤5)→日(≤3)→新(≤2) 的严格 Fallback 顺序；
-  // 动态节点由内核按 Provider 顺序追加，不保证与静态取样完全一致的地区顺序。
+  // 静态节点为全部美国→全部日本→全部新加坡的严格 Fallback 顺序，不取样不截断；
+  // 动态节点由内核按 Provider 顺序追加，不保证与静态节点完全一致的地区顺序。
   var aiExclude=[PORTABLE_NOTICE,PORTABLE_REGIONS[0].pattern,PORTABLE_REGIONS[4].pattern,portableAiAmbiguityExclude()].join("`");
   groups.push(portableAutomatic(PORTABLE_AI,"fallback",aiNodes,providerNames,aiFilter,600,true,PORTABLE_AI_HEALTH,"200",aiExclude));
   groups.forEach(function(g){

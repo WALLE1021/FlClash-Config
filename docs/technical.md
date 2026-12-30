@@ -78,7 +78,7 @@ Spotify 固定默认「默认代理」；BiliBili、Apple、Microsoft、SteamCN 
 | 🇯🇵 Japan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇨🇳 Taiwan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇺🇸 United States | select | 首个该地区节点 | 该地区全部节点 |
-| ⭐ AI专线 | fallback | 自动 | 美/日/新取样节点（静态 5/3/2） |
+| ⭐ AI专线 | fallback | 自动 | 全部美/日/新节点（按地区顺序） |
 
 </details>
 
@@ -114,7 +114,7 @@ BiliBili 与 SteamCN 命中规则集时默认直连，GitHub 指向默认代理�
 | 🇯🇵 Japan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇨🇳 Taiwan | select | 首个该地区节点 | 该地区全部节点 |
 | 🇺🇸 United States | select | 首个该地区节点 | 该地区全部节点 |
-| ⭐ AI专线 | fallback | 自动 | 美/日/新取样节点（静态 5/3/2） |
+| ⭐ AI专线 | fallback | 自动 | 全部美/日/新节点（按地区顺序） |
 
 </details>
 
@@ -183,11 +183,11 @@ BiliBili 与 SteamCN 命中规则集时默认直连，GitHub 指向默认代理�
 </details>
 
 <details>
-<summary><strong>🤖 AI 专线取样与倍率评分机制（Standard / Full）</strong></summary>
+<summary><strong>🤖 AI 专线节点顺序机制（Standard / Full）</strong></summary>
 
-静态节点按美国最多 5 个、日本最多 3 个、新加坡最多 2 个取样，保持美国 → 日本 → 新加坡的故障转移优先顺序。每地区内低倍率优先，未标注倍率按 1 倍计；同倍率时名称含「专线/优化/精品/高速/直连」等词者优先，再保持订阅顺序。倍率优先只是静态排序规则，不代表低倍率节点速度或稳定性更好。
+静态节点不取样不截断：全部美国节点 → 全部日本节点 → 全部新加坡节点按地区顺序加入 AI 专线，同地区保持原订阅顺序，有 10 个美国节点就全部加入 10 个。
 
-动态 Provider 节点不受 5/3/2 数量限制，也不做倍率排序，由内核按 Provider 顺序追加，不保证严格遵循美国、日本、新加坡顺序。AI 专线动态歧义排除与静态地区识别由统一词库 `PORTABLE_REGION_DEFS` 生成（共 15 条无环视表达式），覆盖旗帜、国名、城市、缩写、机场代码、运营商关键词及单字符分隔组合（含数字分隔，如 `US1JP`、`LAX-TYO`、`洛杉矶-东京`、`软银-美国`、`SG-SEA`），同时保留严格英文边界避免误排 `日本-PLUS`、`USDT 日本01`、`ASUS 日本` 等节点。对于未收录的特殊命名或机场自定义简称，仍可能存在识别残余差异。
+动态 Provider 节点由内核按 Provider 顺序追加，不保证严格遵循美国、日本、新加坡顺序。AI 专线动态歧义排除与静态地区识别由统一词库 `PORTABLE_REGION_DEFS` 生成（共 15 条无环视表达式），覆盖旗帜、国名、城市、缩写、机场代码、运营商关键词及单字符分隔组合（含数字分隔，如 `US1JP`、`LAX-TYO`、`洛杉矶-东京`、`软银-美国`、`SG-SEA`），同时保留严格英文边界避免误排 `日本-PLUS`、`USDT 日本01`、`ASUS 日本` 等节点。对于未收录的特殊命名或机场自定义简称，仍可能存在识别残余差异。
 
 AI 专线为 Fallback 类型，空组时 `empty-fallback: REJECT`，不回退直连、通用代理或未指定地区。
 
@@ -227,8 +227,8 @@ https://chatgpt.com/cdn-cgi/trace
 |---|---|---|
 | 适用版本 | Full | Standard / Full |
 | 节点范围 | 全部符合条件的有效节点 | 美国、日本、新加坡节点 |
-| 静态节点数量 | 无静态数量上限 | 美国最多 5 个、日本最多 3 个、新加坡最多 2 个 |
-| 动态节点 | 通过 `use` 引入，`exclude-filter` 排除不符合条件的节点，无独立 `filter` 字段 | 通过 `use` 引入，`filter` 与 `exclude-filter` 做地区筛选；不受静态数量限制，不保证严格地区顺序 |
+| 静态节点数量 | 无静态数量上限 | 无上限，全部美/日/新节点按地区顺序加入 |
+| 动态节点 | 通过 `use` 引入，`exclude-filter` 排除不符合条件的节点，无独立 `filter` 字段 | 通过 `use` 引入，`filter` 与 `exclude-filter` 做地区筛选；不保证严格地区顺序 |
 | 健康检查地址 | 通用地址，期望状态 204 | AI 地址，期望状态 200 |
 | 健康检查间隔 | 1200 秒 | 600 秒 |
 | 空组处理 | empty-fallback REJECT | empty-fallback REJECT |
