@@ -1,6 +1,6 @@
 <a id="nicoflow"></a>
 
-# NicoFlow · FlClash 自动分流与覆写脚本
+# NicoFlow · FlClash 脚本｜自动分流与覆写脚本
 
 ![版本](https://img.shields.io/badge/NicoFlow-v2.0.5-blue) ![客户端](https://img.shields.io/badge/FlClash-脚本-green) ![默认推荐](https://img.shields.io/badge/Standard-默认推荐-orange)
 
